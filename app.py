@@ -1,4 +1,3 @@
-
 import streamlit as st
 
 from utils.data_loader import load_data
@@ -9,6 +8,9 @@ from src import week03_preprocessing
 from src import week04_transformations
 from src import week05_eda
 from src import week06_correlation
+from src import week07_features_pca
+from src import week08_training_preparation
+from src import week09_gradient_descent
 
 
 st.set_page_config(
@@ -31,11 +33,13 @@ weeks = [
     "10 - Model Eğitimi",
     "11 - Model Değerlendirme",
     "12 - Hipotez Testleri",
-    "13 - Proje Sonuçları"
+    "13 - Proje Sonuçları ve Akademik Araştırma"
 ]
 
 
-st.sidebar.title("Titanic Data Science Lab")
+st.sidebar.title(
+    "Titanic Data Science Lab"
+)
 
 selected_week = st.sidebar.radio(
     "Ders Programı",
@@ -44,10 +48,10 @@ selected_week = st.sidebar.radio(
 
 st.sidebar.divider()
 
-st.sidebar.progress(6 / 13)
+st.sidebar.progress(9 / 13)
 
 st.sidebar.caption(
-    "Hazırlanan ders: 6 / 13"
+    "Hazırlanan ders: 9 / 13"
 )
 
 
@@ -77,6 +81,18 @@ elif selected_week == weeks[4]:
 elif selected_week == weeks[5]:
 
     week06_correlation.render(df)
+
+elif selected_week == weeks[6]:
+
+    week07_features_pca.render(df)
+
+elif selected_week == weeks[7]:
+
+    week08_training_preparation.render(df)
+
+elif selected_week == weeks[8]:
+
+    week09_gradient_descent.render(df)
 
 else:
 

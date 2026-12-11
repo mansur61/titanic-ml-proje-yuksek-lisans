@@ -42,3 +42,28 @@ Tekrar .venv oluşturmana veya paketleri yüklemene gerek yok.
 cd /proje/klasoru
 source .venv/bin/activate
 python main.py
+
+-----------------------------------------------
+Python .venv çalışmazsa çözüm
+Proje klasöründe aşağıdaki komutları sırasıyla çalıştır:
+
+# 1. Sanal ortamdan çık
+deactivate
+
+# 2. Bozuk sanal ortamı sil
+rm -rf .venv
+
+# 3. Yeni sanal ortam oluştur
+python3 -m venv .venv
+
+# 4. Sanal ortamı aktif et
+source .venv/bin/activate
+
+# 5. Pip'i güncelle
+python -m pip install --upgrade pip
+
+# 6. Projenin bağımlılıklarını yükle
+python -m pip install -r requirements.txt
+
+# 7. Projeyi çalıştır
+python -m streamlit run app.py
