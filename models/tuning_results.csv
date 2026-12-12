@@ -1,0 +1,11 @@
+model,method,before_f1,after_f1,params
+LR,Grid,0.7731809736157562,0.7743394682771154,{'model__C': 0.1}
+LR,Random,0.7731809736157562,0.7743394682771154,{'model__C': 0.1}
+SVM,Grid,0.758685411697182,0.7715571080830376,"{'model__C': 10, 'model__gamma': 0.01}"
+SVM,Random,0.758685411697182,0.7715571080830376,"{'model__gamma': 0.01, 'model__C': 10}"
+KNN,Grid,0.7308567235928696,0.736118258944525,"{'model__n_neighbors': 11, 'model__weights': 'distance'}"
+KNN,Random,0.7308567235928696,0.736118258944525,"{'model__weights': 'distance', 'model__n_neighbors': 11}"
+Tree,Grid,0.7053671673435028,0.7677181300271639,"{'model__max_depth': 3, 'model__min_samples_leaf': 1}"
+Tree,Random,0.7053671673435028,0.7677181300271639,"{'model__min_samples_leaf': 1, 'model__max_depth': 3}"
+Forest,Grid,0.7510426366086744,0.7755065523422114,"{'model__max_depth': 10, 'model__min_samples_leaf': 1}"
+Forest,Random,0.7510426366086744,0.7580480930430266,"{'model__min_samples_leaf': 1, 'model__max_depth': 3}"

@@ -1,0 +1,35 @@
+{
+    "model_name": "Logistic Regression",
+    "created_at": "2026-12-12T12:51:35.961790+00:00",
+    "purpose": "Week 13 educational model",
+    "training_size": 712,
+    "training_data_hash": "8f9f272eb74032bda25d73f64164f3e68e7976f149819126837dc5c9457c691d",
+    "random_state": 42,
+    "cv_folds": 5,
+    "selection_metric": "f1",
+    "search_method": "GridSearchCV",
+    "best_params": {
+        "model__C": 1,
+        "model__class_weight": null
+    },
+    "cv_score": 0.7684950676664456,
+    "raw_features": [
+        "Pclass",
+        "Sex",
+        "Age",
+        "SibSp",
+        "Parch",
+        "Fare",
+        "Embarked",
+        "Name",
+        "Cabin"
+    ],
+    "python_version": "3.9.6",
+    "sklearn_version": "1.6.1",
+    "numpy_version": "2.0.2",
+    "pandas_version": "2.3.3",
+    "joblib_version": "1.5.3",
+    "test_score": null,
+    "initial_cv_score": 0.7684950676664456,
+    "cv_gain_percentage_points": 0.0
+}

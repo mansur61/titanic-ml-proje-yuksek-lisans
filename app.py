@@ -1,73 +1,53 @@
 
-"""
-TITANIC MACHINE LEARNING PROJECT
-
-13 haftalık Makine Öğrenmesi ve Veri Bilimi uygulaması.
-
-Her hafta ayrı Python modülü olarak geliştirilmiştir.
-
-Derslerin ardından kontrollü performans deneyleri,
-akademik literatür taraması, sonuç raporu,
-PowerPoint sunumu ve sınav hazırlığı yapılacaktır.
-"""
-
 import streamlit as st
 
 from utils.data_loader import load_data
 
-from src import week01_data_understanding
-from src import week02_statistics
-from src import week03_preprocessing
-from src import week04_transformations
-from src import week05_eda
-from src import week06_correlation
-from src import week07_features_pca
-from src import week08_training_preparation
-from src import week09_gradient_descent
-from src import week10_model_training
-from src import week11_evaluation
-from src import week12_hypothesis_testing
-from src import week13_prediction
-
-
-# =====================================================
-# STREAMLIT CONFIGURATION
-# =====================================================
-
-st.set_page_config(
-    page_title="Titanic Machine Learning Project",
-    page_icon="🚢",
-    layout="wide",
-    initial_sidebar_state="expanded"
+from src import (
+    week01_data_understanding,
+    week02_statistics,
+    week03_preprocessing,
+    week04_transformations,
+    week05_eda,
+    week06_correlation,
+    week07_features_pca,
+    week08_training_preparation,
+    week09_gradient_descent,
+    week10_model_training,
+    week11_evaluation,
+    week12_hypothesis_testing,
+    week13_prediction,
+    academic_dashboard,
+    project_documents,
 )
 
 
-# =====================================================
-# DATA LOADING
-# =====================================================
+# ==========================================
+# SAYFA YAPILANDIRMASI
+# ==========================================
+
+st.set_page_config(
+    page_title="Titanic ML Project",
+    page_icon="🚢",
+    layout="wide"
+)
+
+
+# ==========================================
+# VERİ SETİNİN YÜKLENMESİ
+# ==========================================
 
 @st.cache_data
 def get_data():
-
     return load_data("train.csv")
 
 
 df = get_data()
 
 
-# =====================================================
-# SIDEBAR
-# =====================================================
-
-st.sidebar.title(
-    "🚢 Titanic ML Project"
-)
-
-st.sidebar.caption(
-    "Makine Öğrenmesi ve Veri Bilimi"
-)
-
-st.sidebar.divider()
+# ==========================================
+# DERSLER VE PROJE MODÜLLERİ
+# ==========================================
 
 weeks = {
 
@@ -83,7 +63,7 @@ weeks = {
     "Hafta 04 — Veri Dönüşümleri":
         week04_transformations,
 
-    "Hafta 05 — Exploratory Data Analysis":
+    "Hafta 05 — EDA":
         week05_eda,
 
     "Hafta 06 — Korelasyon ve Kovaryans":
@@ -108,100 +88,40 @@ weeks = {
         week12_hypothesis_testing,
 
     "Hafta 13 — Nihai Model ve Tahmin":
-        week13_prediction
+        week13_prediction,
+
+    "Akademik Performans Deneyleri":
+        academic_dashboard,
+
+    "Makale ve Sunumlar":
+        project_documents,
 }
 
-selected_week = st.sidebar.radio(
+
+# ==========================================
+# SOL MENÜ
+# ==========================================
+
+st.sidebar.title("🚢 Titanic ML Project")
+
+selected = st.sidebar.radio(
     "Ders Seçiniz",
-    list(weeks.keys())
+    list(weeks)
 )
 
-
-# =====================================================
-# COURSE PROGRESS
-# =====================================================
-
-st.sidebar.divider()
-
-st.sidebar.subheader(
-    "Ders İlerlemesi"
-)
-
-completed_weeks = 13
-total_weeks = 13
-
-progress = completed_weeks / total_weeks
-
-st.sidebar.progress(progress)
-
-st.sidebar.metric(
-    "Hazırlanan Hafta",
-    f"{completed_weeks}/{total_weeks}"
-)
-
-st.sidebar.metric(
-    "İlerleme",
-    f"{progress:.1%}"
-)
-
-st.sidebar.success(
-    "13 haftalık ders içeriği tamamlandı."
-)
-
-
-# =====================================================
-# NEXT PHASE
-# =====================================================
-
-st.sidebar.divider()
-
-st.sidebar.subheader(
-    "Akademik Araştırma Aşaması"
-)
-
-st.sidebar.markdown("""
-- ⏳ Literatür taraması
-- ⏳ Kontrollü performans deneyleri
-- ⏳ Nihai model seçimi
-- ⏳ Akademik sonuç raporu
-- ⏳ PowerPoint sunumu
-- ⏳ Sınav hazırlığı
-""")
+st.sidebar.progress(1.0)
 
 st.sidebar.caption(
-    "Her yöntemin model performansına katkısı "
-    "deneysel olarak ölçülecek ve raporlanacaktır."
-)
-
-
-# =====================================================
-# DATASET INFORMATION
-# =====================================================
-
-st.sidebar.divider()
-
-st.sidebar.subheader(
-    "Veri Seti"
+    "13/13 ders içeriği hazırlandı"
 )
 
 st.sidebar.write(
-    f"Gözlem Sayısı: {df.shape[0]}"
-)
-
-st.sidebar.write(
-    f"Sütun Sayısı: {df.shape[1]}"
-)
-
-st.sidebar.markdown(
-    "[Kaggle Titanic Dataset]"
-    "(https://www.kaggle.com/c/titanic)"
+    f"Gözlem: {df.shape[0]} | Sütun: {df.shape[1]}"
 )
 
 
-# =====================================================
-# PAGE ROUTING
-# =====================================================
+# ==========================================
+# SEÇİLEN MODÜLÜN ÇALIŞTIRILMASI
+# ==========================================
 
-selected_module = weeks[selected_week]
-
-selected_module.render(df)
+weeks[selected].render(df)
