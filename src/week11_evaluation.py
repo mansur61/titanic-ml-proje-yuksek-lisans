@@ -332,6 +332,8 @@ def render_model_metrics(
     with left:
 
         plot_confusion_matrix(matrix)
+        st.markdown("**Grafik nasıl yorumlanır?**")
+        st.info(f"Satırlar gerçek, sütunlar tahmin edilen sınıftır. Sol üst TN={matrix[0,0]}, sağ üst FP={matrix[0,1]} (öldüğü halde yaşadı tahmini), sol alt FN={matrix[1,0]} (yaşadığı halde öldü tahmini), sağ alt TP={matrix[1,1]}. Köşegen doğru tahminlerdir. Eşik {threshold:.2f}; eşik değişince hücreler değişir.")
 
     with right:
 
@@ -460,6 +462,8 @@ def render_roc_curve(
     ax.grid(alpha=0.2)
 
     st.pyplot(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X FPR (ölenlerin yanlış yaşadı tahmini oranı), Y TPR (yaşayanları yakalama oranı). Sol üst köşe idealdir; kesikli köşegen rastgele sıralama referansıdır. AUC={auc:.4f}; bu doğruluk oranı değil, sınıfları sıralayarak ayırma ölçüsüdür.")
 
     plt.close(fig)
 
@@ -547,6 +551,8 @@ def render_pr_curve(
     ax.grid(alpha=0.2)
 
     st.pyplot(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X Recall, Y Precision. Sağ üst bölge iki ölçütün de yüksek olduğunu gösterir. Pozitif sınıf oranı {positive_rate:.2%}, AP={ap:.4f}. AP, precision-recall özetidir; accuracy değildir. Eşik seçerken yanlış pozitif ve kaçırılan pozitifler arasındaki dengeyi değerlendirin.")
 
     plt.close(fig)
 
@@ -646,6 +652,8 @@ def render_threshold_analysis(
             ]
         ]
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X karar eşiği, Y metrik skoru. Eşik yükseldikçe recall genellikle azalır (artamaz); precision ve F1 değişebilir. Bu taramada en yüksek F1 {results_df['F1'].max():.4f}, eşik {results_df.loc[results_df['F1'].idxmax(),'Threshold']:.2f}. Aynı OOF verisinde seçilen eşik bağımsız test kanıtı değildir.")
 
     st.subheader(
         "Threshold Değişiminin Hatalara Etkisi"
@@ -656,6 +664,8 @@ def render_threshold_analysis(
             ["FP", "FN"]
         ]
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("X eşik, Y hata sayısı. Eşik yükseldikçe FP artamaz, FN azalmaz. Düşük eşik daha fazla yaşayanı yakalayabilir fakat yanlış yaşadı tahminini artırabilir. Hata maliyetine göre karar verilir.")
 
     st.dataframe(
         results_df.round(4),
@@ -735,6 +745,8 @@ def render_probability_analysis(
     )
 
     st.pyplot(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X hayatta kalma olasılığı, Y sınıf içi yoğunluk (yolcu sayısı değil). Gerçek 0 sınıfının sola, 1 sınıfının sağa yığılması iyi ayrım belirtisidir; örtüşme belirsizlik gösterir. Kesik çizgi 0.5 eşiğidir. Log Loss={log_loss(y_true, probabilities, labels=[0,1]):.4f} ve Brier={brier:.4f} için düşük değer tercih edilir.")
 
     plt.close(fig)
 
@@ -845,6 +857,8 @@ def render_train_validation(
             ["Train F1", "Validation F1"]
         ]
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Her fold için eğitim ve validation F1 çubukları gösterilir. Ortalama fark {results_df['F1 Gap'].mean()*100:.2f} yüzde puan. Büyük pozitif fark aşırı öğrenme belirtisi olabilir; tek başına kanıt değildir. Validation genelleme için daha anlamlıdır.")
 
     st.caption(
         "Büyük Train-Validation farkı "
@@ -958,6 +972,8 @@ def render_learning_curve(
     ax.grid(alpha=0.2)
 
     st.pyplot(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X eğitim örneği sayısı, Y {metric.upper()} skoru. Son noktada train={train_mean[-1]:.3f}, validation={val_mean[-1]:.3f}. Gölgeler fold standart sapmasıdır, güven aralığı değildir. Validation yükselmeye devam ediyorsa daha fazla veri faydalı olabilir; iki düşük yakın eğri yetersiz öğrenmeye işaret edebilir.")
 
     plt.close(fig)
 
@@ -1062,6 +1078,8 @@ def render_validation_curve(df):
     ax.grid(alpha=0.2)
 
     st.pyplot(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X ağacın maksimum derinliği, Y F1. En yüksek ortalama validation F1 {val_mean.max():.3f}, derinlik {depths[np.argmax(val_mean)]}. Derinlik artarken train yükselip validation düşüyorsa aşırı öğrenme belirtisidir. Seçim validation üzerinden yapılır.")
 
     plt.close(fig)
 

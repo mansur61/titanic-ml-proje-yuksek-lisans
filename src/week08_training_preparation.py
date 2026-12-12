@@ -730,6 +730,30 @@ def plot_cv_folds(
 # 12. STREAMLIT RENDER
 # ==================================================
 
+def explain(title, body):
+    st.markdown(f"**Nedir, neden kullanıyoruz?** {body}")
+    with st.popover(f"ℹ️ {title} — proje katkısı"):
+        st.write("Bu yöntem eğitim hazırlığı veya doğrulama içindir. Nihai tercih, eğitim kümesindeki karşılaştırmalı doğrulama sonuçlarına göre yapılır; bağımsız test bu seçime katılmaz.")
+
+
+def interpret_cv(results):
+    train = results["Train Accuracy"]
+    val = results["Validation Accuracy"]
+    gap = 100*(train.mean()-val.mean())
+    st.markdown(f"**Sonuçları nasıl yorumlamalıyız?** Ortalama eğitim doğruluğu %{100*train.mean():.2f}, doğrulama doğruluğu %{100*val.mean():.2f}. Aradaki fark {gap:+.2f} yüzde puan. Eğitim doğruluğunun belirgin yüksek olması aşırı öğrenme belirtisi olabilir, tek başına kanıt değildir. Doğrulama doğruluğu %{100*val.min():.2f}–%{100*val.max():.2f} arasında; standart sapma {100*val.std(ddof=0):.2f} yüzde puan. Fold'lar arası değişim modelin farklı bölmelere duyarlılığını gösterir. Fold numarası eğitim zamanı veya epoch değildir; çizgi grafiği varsa X ekseni fold numarasını gösterir.")
+    st.caption(f"Accuracy: tüm doğru tahminler; Precision: yaşadı tahminlerinin doğruluğu; Recall: gerçekten yaşayanların yakalanma oranı; F1: precision ve recall harmonik ortalaması (ortalama F1={results['F1'].mean():.4f}); ROC-AUC: sınıfları skorla ayırma gücü; Fit Time: eğitim süresi (saniye). Bunlar CV skorlarıdır, bağımsız test sonucu değildir.")
+
+
+def interpret_comparison(table, title):
+    best = table.loc[table['F1'].idxmax()]
+    baseline = table.loc[table['Method']=='None'].iloc[0]
+    delta = 100*(best['F1']-baseline['F1'])
+    st.markdown(f"**{title} karşılaştırma grafiği:** X ekseni yöntemleri, Y ekseni beş fold'un ortalama skorlarını gösterir (0.80 = %80). F1'e göre en yüksek gözlenen sonuç {best['Method']} ({best['F1']:.4f}); işlemsiz None temel sonucu {baseline['F1']:.4f}. Fark {delta:+.2f} yüzde puan. Accuracy, F1 ve ROC-AUC farklı ölçülerdir; yalnızca aynı metriğin yöntemler arasındaki değerlerini karşılaştırın. Küçük farklar kesin üstünlük kanıtı değildir; bu sonuç bağımsız test başarısı değildir.")
+    if 'Recall' in table:
+        recall_best = table.loc[table['Recall'].idxmax()]
+        st.caption(f"En yüksek recall: {recall_best['Method']} ({recall_best['Recall']:.4f}). Daha fazla yaşayan yolcuyu yakalamak precision düşüşüyle birlikte olabilir; F1 bu dengeyi değerlendirmeye yardım eder.")
+
+
 def render(df):
 
     st.title(
@@ -795,8 +819,8 @@ def render(df):
 
     st.info(
         "Model geliştirme deneyleri yalnızca "
-        "712 eğitim yolcusu üzerinde yapılır. "
-        "179 test yolcusu nihai değerlendirme "
+        f"{len(X_train)} eğitim yolcusu üzerinde yapılır. "
+        f"{len(X_test)} test yolcusu nihai değerlendirme "
         "için saklanır."
     )
 
@@ -817,6 +841,7 @@ def render(df):
     with tabs[0]:
 
         st.header("Train-Test Split")
+        explain("Train-Test Split", "Train modelin öğrendiği, Test ise en son bağımsız başarısını ölçtüğümüz yolculardır. Stratified Split, 0 (hayatta kalmadı) ve 1 (hayatta kaldı) oranlarını yaklaşık korur; sınıfları eşitlemez. Random State aynı ayrımı tekrar üretmek içindir, 42 özel bir matematiksel değer değildir.")
 
         st.caption(
             "Bu bölümdeki değişiklikler eğitim amaçlıdır. "
@@ -873,6 +898,7 @@ def render(df):
             "Feature Count",
             X.shape[1]
         )
+        st.write(f"**Ayrımın anlamı:** {len(X_demo_train)} yolcu (%{100*len(X_demo_train)/len(X):.2f}) eğitim, {len(X_demo_test)} yolcu (%{100*len(X_demo_test)/len(X):.2f}) test için ayrıldı. Feature Count hedef Survived hariç girdi sütunu sayısıdır.")
 
         st.progress(
             len(X_demo_train) / len(X)
@@ -912,6 +938,11 @@ def render(df):
         st.pyplot(fig)
 
         plt.close(fig)
+        full_rate = 100*y.mean()
+        train_rate = 100*y_demo_train.mean()
+        test_rate = 100*y_demo_test.mean()
+        st.markdown(f"**Grafikten ne anlamalıyız?** X ekseni veri kümelerini, Y ekseni gerçek sınıf yüzdelerini gösterir. 0 = hayatta kalmadı, 1 = hayatta kaldı. Tam veri %{full_rate:.2f}, eğitim %{train_rate:.2f}, test %{test_rate:.2f} hayatta kalma oranına sahip. Test ile tam veri arasındaki fark {abs(test_rate-full_rate):.2f} yüzde puandır. Çubukların benzer olması sınıf oranlarının korunduğunu gösterir; model başarısını göstermez.")
+        st.caption("Stratified seçimini kapatıp Random State değerini değiştirerek oranların nasıl değişebildiğini gözlemleyin. Rastgele ayrım da bazen benzer oranlar üretebilir.")
 
         st.subheader("Train veri örneği")
 
@@ -950,6 +981,7 @@ def render(df):
                 "Train ve Test arasında "
                 "ortak satır bulundu."
             )
+        st.caption("Ortak satır sayısının sıfır olması aynı indeksin iki kümeye girmediğini gösterir; aile veya ortak bilet grupları gibi bağımlılıkları tek başına kontrol etmez.")
 
     # ==============================================
     # TAB 2 - CROSS VALIDATION
@@ -959,6 +991,7 @@ def render(df):
 
         st.header("Cross Validation")
         st.caption('Eğitim kümesini fold’lara ayırarak doğrulama performansını ölçer.')
+        explain("Cross Validation (Çapraz Doğrulama)", "Bir eğitim algoritması değil, model değerlendirme stratejisidir. Ayrı bir sabit validation kümesi ayırmak zorunda değiliz: eğitim kümesinin bir parçası sırayla validation olur. K-Fold yaklaşık eşit büyüklükte parçalar oluşturur; Stratified K-Fold ayrıca sınıf oranlarını korur. Leave-One-Out her seferinde bir yolcuyu doğrulamaya ayırır. Test kümesi bu işlemlere katılmaz.")
 
         cv_method = st.radio(
             "Cross Validation yöntemi",
@@ -997,6 +1030,7 @@ def render(df):
             fold_details.round(3),
             use_container_width=True
         )
+        st.write(f"**Tablonun anlamı:** {len(X_train)} eğitim yolcusu {len(fold_details)} turda kullanılır. İlk turda {fold_details.iloc[0]['Train Count']:.0f} yolcu ile öğrenilir, {fold_details.iloc[0]['Validation Count']:.0f} yolcu ile doğrulanır. Her turda model sıfırdan eğitilir; aynı yolcu bir turda validation, diğerlerinde train olabilir. Bu tablo henüz model performansı değildir.")
 
         if cv_method != "Leave-One-Out":
 
@@ -1005,6 +1039,7 @@ def render(df):
                 y_train,
                 cv
             )
+            st.markdown("**Fold grafiği nasıl okunur?** Her yatay satır ayrı bir eğitim turudur. X ekseni eğitim kümesindeki satır konumu (PassengerId değil), yeşil çizgiler eğitim, turuncu çizgiler validation gözlemleridir. Her sütunda bir turuncu işaret bulunması her yolcunun tam bir kez doğrulandığını gösterir. Renkler tahminin doğru veya yanlış olduğunu göstermez.")
 
             st.subheader(
                 "Fold sınıf oranları"
@@ -1020,13 +1055,15 @@ def render(df):
             )
 
             st.bar_chart(chart_data)
+            rates = fold_details["Validation Survival (%)"]
+            st.write(f"**Sınıf oranları grafiği:** Her fold için eğitim ve validation içindeki gerçek hayatta kalma yüzdeleri karşılaştırılır. Validation oranları %{rates.min():.2f} ile %{rates.max():.2f} arasında; fark {rates.max()-rates.min():.2f} yüzde puan. Çubuklar birbirine yakınsa sınıf dağılımı daha tutarlıdır. Bu, yüksek doğruluk garantisi değildir.")
 
         else:
 
             st.warning(
                 "Leave-One-Out yönteminde her "
                 "doğrulama kümesinde bir yolcu "
-                "bulunur. Titanic için 712 ayrı "
+                f"bulunur. Bu veri için {len(X_train)} ayrı "
                 "model eğitimi gerekir."
             )
 
@@ -1096,6 +1133,7 @@ def render(df):
                         ]
                     ]
                 )
+                interpret_cv(results)
 
     # ==============================================
     # TAB 3 - SAMPLING
@@ -1104,6 +1142,7 @@ def render(df):
     with tabs[2]:
 
         st.header("Imbalanced Data")
+        explain("Sampling (Yeniden örnekleme)", "Amaç azınlık sınıfının eğitim sırasında yeterince temsil edilmesini sağlamaktır. None veriyi değiştirmez; Random Oversampling azınlık örneklerini tekrarlar; Random Undersampling çoğunluktan satır çıkarır; SMOTE yakın azınlık örnekleri arasında sentetik örnek üretir; SMOTENC kategorik sütunları ayrıca ele alır. Denge sağlamak tek başına başarı artışı değildir.")
 
         counts = y_train.value_counts()
 
@@ -1116,6 +1155,7 @@ def render(df):
             f"{imbalance_ratio:.4f}"
         )
 
+        st.write(f"**Oran ne demek?** Çoğunluk sınıfı {counts.max()} ve azınlık sınıfı {counts.min()} yolcudan oluşuyor. Her bir azınlık örneğine yaklaşık {imbalance_ratio:.2f} çoğunluk örneği düşüyor. Bu oran tek başına sampling zorunluluğu oluşturmaz.")
         st.dataframe(
             class_distribution(y_train)
         )
@@ -1215,6 +1255,10 @@ def render(df):
             "Before Sampling",
             "After Sampling"
         )
+        before = y_train.value_counts().reindex([0,1], fill_value=0)
+        after = pd.Series(y_resampled).value_counts().reindex([0,1], fill_value=0)
+        st.markdown(f"**Grafikten ne anlamalıyız?** Sol grafik gerçek eğitim yolcularını, sağ grafik {sampling_method} sonrası eğitim örneklerini gösterir. Sınıf 0: {before[0]} → {after[0]}, sınıf 1: {before[1]} → {after[1]}. Toplam değişim: {len(y_resampled)-len(y_train):+d} örnek. Çubuklar eşitlenirse eğitim dağılımı dengelenmiştir; yeni gerçek yolcular bulunmuş veya model başarısı artmış değildir. İki grafiğin Y ekseni ölçeği farklı olabilir; çubuk üzerindeki sayıları karşılaştırın.")
+        st.caption("Before/After/Difference örnek sayılarıdır. Validation ve test dağılımları değiştirilmez.")
 
         st.subheader("Sampling sonrası dağılım")
 
@@ -1328,6 +1372,7 @@ def render(df):
             st.bar_chart(
                 comparison_df.set_index("Method")
             )
+            interpret_comparison(comparison_df, "Sampling")
 
     # ==============================================
     # TAB 4 - PIPELINE
@@ -1336,6 +1381,7 @@ def render(df):
     with tabs[3]:
 
         st.header("Pipeline ve ColumnTransformer")
+        explain("Pipeline ve ColumnTransformer", "Pipeline işlemleri doğru sırada birleştirir. ColumnTransformer sayısal ve kategorik sütunlara farklı işlemler uygular. Sayısal eksikler medyanla doldurulur ve StandardScaler ile ölçeklenir; kategorik eksikler en sık değerle doldurulur ve One-Hot ile sayısallaştırılır. Öğrenilen dönüşümler validation/test üzerinde yeniden fit edilmez.")
 
         col1, col2 = st.columns(2)
 
@@ -1418,6 +1464,7 @@ def render(df):
             use_container_width=True
         )
 
+        st.write(f"**Tablodan ne anlamalıyız?** {X_train.shape[1]} ham girdi sütunu, dönüşümden sonra {processed_df.shape[1]} sayısal sütuna dönüştü. One-Hot bir kategoriyi birden fazla 0/1 sütununa ayırabilir. StandardScaler sonucu negatif değerler normaldir: ortalamanın altındaki değerleri ifade eder. Kalan eksik hücre sayısı {int(processed_df.isna().sum().sum())}. Bu tablo tahmin değil, modele verilecek girdidir.")
         st.subheader(
             "Pipeline yapısı"
         )
@@ -1446,6 +1493,7 @@ def render(df):
         st.header(
             "RFE ve PCA ile Eğitim Hazırlığı"
         )
+        explain("RFE ve PCA", "RFE (Recursive Feature Elimination) model katsayılarına göre özellikleri aşamalı eler ve mevcut sütunlardan seçim yapar. PCA (Principal Component Analysis) mevcut sütunları yeni doğrusal bileşenlere dönüştürür. %95 açıklanan varyans, girdi değişkenliğinin korunma hedefidir; %95 model doğruluğu değildir. None hiçbir azaltma yapmayan karşılaştırma temelidir.")
 
         selection_method = st.radio(
             "Özellik seçimi yöntemi",
@@ -1529,6 +1577,7 @@ def render(df):
                 "Mean Validation Accuracy",
                 f"{results['Validation Accuracy'].mean():.4f}"
             )
+            interpret_cv(results)
 
             # CV sonrasinda yalnizca tum Train
             # verisine fit ederek secimi incele.
@@ -1573,6 +1622,8 @@ def render(df):
                     ),
                     use_container_width=True
                 )
+                chosen = selection_df.loc[selection_df["Selected"], "Feature"].tolist()
+                st.write(f"**Tablonun anlamı:** {len(names)} işlenmiş sütundan {len(chosen)} tanesi seçildi. Selected=True ve Ranking=1 seçilen sütunları gösterir. Seçilenler: {', '.join(chosen)}. Bu liste tüm Train üzerinde yapılan son fit'e aittir; CV fold'larında farklı seçimler olabilir. Elenen sütunların her model için gereksiz olduğu sonucuna varamayız.")
 
             elif selection_method == "PCA":
 
@@ -1614,6 +1665,7 @@ def render(df):
                         "Component"
                     )["Explained Variance"]
                 )
+                st.write(f"**PCA grafiği nasıl okunur?** X eksenindeki PC1, PC2 vb. yeni bileşenlerdir; Y ekseni her bileşenin açıkladığı varyans oranıdır (0.20 = %20). İlk bileşen tek başına %{100*pca.explained_variance_ratio_[0]:.2f} açıklıyor. Toplam {pca.n_components_} bileşen birlikte %{100*pca.explained_variance_ratio_.sum():.2f} varyansı koruyor. Cumulative Variance sütunu birikimli toplamdır. Bu oran hedefi tahmin etme başarısı değildir; F1 ve accuracy ile ayrıca değerlendirilir.")
 
         if st.button(
             "None - RFE - PCA karşılaştır",
@@ -1671,6 +1723,7 @@ def render(df):
             st.bar_chart(
                 comparison_df.set_index("Method")
             )
+            interpret_comparison(comparison_df, "Özellik azaltma")
 
     # ==============================================
     # TAB 6 - DATA LEAKAGE
@@ -1679,6 +1732,7 @@ def render(df):
     with tabs[5]:
 
         st.header("Data Leakage Laboratuvarı")
+        explain("Data Leakage (Veri sızıntısı)", "Model geliştirilirken normalde bilinmemesi gereken validation/test bilgilerinin öğrenme sürecine girmesidir. Bu örnekte model eğitilmese bile test yaşlarının ortalamayı etkilemesi sızıntıdır. Örnek yaşlar sentetiktir; Titanic yolcularından alınmamıştır.")
 
         st.subheader(
             "Yanlış ve doğru imputation"
@@ -1754,6 +1808,7 @@ def render(df):
                     correct_mean
                 )
             )
+        st.write(f"**İki tablodan ne anlamalıyız?** Test yaşları dahil edilirse eksik eğitim yaşı {wrong_mean:.0f} ile, yalnızca eğitim kullanılırsa {correct_mean:.0f} ile doldurulur. Fark {wrong_mean-correct_mean:.0f} yıldır. Test bilgisi eğitim girdisini değiştirmiştir. Burada ortalama yalnızca öğretici örnektir; gerçek pipeline medyan kullanır.")
 
         st.subheader(
             "Leakage oluşturan işlemler"
@@ -1793,6 +1848,7 @@ def render(df):
             leakage_table,
             use_container_width=True
         )
+        st.markdown("**fit / transform farkı:** fit parametreleri öğrenir; transform önceden öğrenilen parametreleri uygular. fit_transform ikisini birlikte yapar. fit_resample yalnızca eğitim fold'unda örnek üretir veya çıkarır. predict öğrenilmiş modelle tahmin yapar. Validation etiketleri yalnızca skor hesaplamak için kullanılır.")
 
         st.subheader(
             "Doğru eğitim sıralaması"
@@ -1885,6 +1941,7 @@ def render(df):
             summary,
             use_container_width=True
         )
+        st.markdown("**Bu haftadan çıkarılacak karar:** Önce bağımsız test ayrılır, ardından eğitim kümesinde Stratified K-Fold ile yöntemler karşılaştırılır. Sampling, RFE ve PCA ancak doğrulama sonuçları desteklerse tercih edilir. Bu sayfadaki deneyler Logistic Regression ile eğitim amaçlıdır; nihai akademik model sonuçlarıyla aynı olmak zorunda değildir.")
 
         st.success(
             "Hafta 08 tamamlandı. "

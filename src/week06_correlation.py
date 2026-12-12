@@ -37,6 +37,23 @@ CATEGORICAL_COLUMNS = [
 # 1. GRAFIK YARDIMCI FONKSIYONU
 # ==========================================
 
+def interpret_r(value):
+    if not np.isfinite(value):
+        return "tanımsız (yetersiz veri veya sabit değişken)"
+    a = abs(value)
+    strength = "çok zayıf" if a < .2 else "zayıf" if a < .4 else "orta" if a < .6 else "güçlü" if a < .8 else "çok güçlü"
+    direction = "pozitif" if value > 0 else "negatif" if value < 0 else "sıfır"
+    return f"{strength}, {direction} ({value:.3f})"
+
+
+def scatter_comment(x, y, x_name, y_name):
+    st.markdown("**Grafiği nasıl okuyacağız?** Her nokta bir gözlemdir. X yatay, Y dikey eksendir. Yukarı yönlü bir bulut pozitif, aşağı yönlü bir bulut negatif doğrusal ilişkiye işaret eder. Dağınık bulut zayıf ilişkiyi; eğri veya U biçimi doğrusal olmayan ilişkiyi düşündürür.")
+    if len(x) >= 3 and np.unique(x).size > 1 and np.unique(y).size > 1:
+        r = pearsonr(x, y)[0]
+        st.info(f"Seçilen veride {x_name} ile {y_name} arasındaki Pearson ilişkisi: {interpret_r(r)}. " + (f"{x_name} arttıkça {y_name} genel olarak artma eğilimindedir." if r >= .2 else f"{x_name} arttıkça {y_name} genel olarak azalma eğilimindedir." if r <= -.2 else "Belirgin bir doğrusal eğilim yok; doğrusal olmayan ilişki yine de olabilir."))
+    st.caption("Güç sınıfları yaklaşık yorum rehberidir; nedensellik veya model başarısı göstermez.")
+
+
 def show_figure(fig):
 
     fig.tight_layout()
@@ -51,6 +68,8 @@ def show_figure(fig):
 def render_covariance(df):
 
     st.header("Covariance - Kovaryans")
+    st.markdown('**Nedir, neden var?** İki sayısal değişkenin ortalamalarından aynı yönde mi, ters yönde mi saptığını ölçer. Age ve Fare birlikte değişiyor mu sorusunu araştırırız. İşaret yönü gösterir; büyüklük birimlere bağlıdır, ilişki gücü için Pearson kullanılır.')
+
 
     st.latex(
         r"Cov(X,Y)="
@@ -73,6 +92,10 @@ def render_covariance(df):
         index=1,
         key="cov_y"
     )
+
+    if x_col == y_col:
+        st.warning("İlişkiyi incelemek için iki farklı değişken seçiniz.")
+        return
 
     data = df[[x_col, y_col]].dropna()
 
@@ -116,6 +139,8 @@ def render_covariance(df):
     })
 
     st.subheader("Hesaplama Tablosu")
+    st.markdown('X ve Y sütunları gerçek değerlerdir. Mean çıkarılınca sapmalar elde edilir. Çarpım pozitifse iki değer ortalamalarının aynı tarafında, negatifse farklı tarafındadır. Tüm çarpımların toplamı n−1 ile bölünür; tablo yalnızca ilk 20 satırı gösterir.')
+
 
     st.dataframe(calculation.head(20).round(4))
 
@@ -142,6 +167,8 @@ def render_covariance(df):
     ax.legend()
 
     show_figure(fig)
+    st.caption("Kırmızı dikey çizgi X ortalaması, yeşil yatay çizgi Y ortalamasıdır. Sağ üst ve sol alt bölgeler pozitif; diğer iki bölge negatif kovaryans katkısı verir.")
+    scatter_comment(x, y, x_col, y_col)
 
 
 # ==========================================
@@ -151,6 +178,8 @@ def render_covariance(df):
 def render_covariance_matrix(df):
 
     st.header("Covariance Matrix")
+    st.markdown('**Neden matris?** Her değişken çiftinin kovaryansını tek tabloda görmek ve PCA için temel oluşturmak. Köşegen kendi varyansıdır; diğer hücreler iki değişkenin kovaryansıdır. Büyük sayı tek başına güçlü ilişki demek değildir.')
+
 
     columns = st.multiselect(
         "Değişkenler",
@@ -196,10 +225,14 @@ def render_covariance_matrix(df):
     )
 
     st.subheader("Orijinal Veri Matrisi")
+    st.markdown('Satırlar yolcu, sütunlar seçilen özelliklerdir. Eksik satırlar çıkarılmıştır; ilk 10 satır gösterilir.')
+
 
     st.dataframe(data.head(10))
 
     st.subheader("Merkezlenmiş Veri Matrisi")
+    st.markdown('Her sütundan kendi ortalaması çıkarılır. Negatif değer ortalamanın altında, pozitif değer üstündedir. Bu işlem ölçekleme değildir.')
+
 
     st.dataframe(
         pd.DataFrame(
@@ -209,6 +242,8 @@ def render_covariance_matrix(df):
     )
 
     st.subheader("Matematiksel Kovaryans Matrisi")
+    st.markdown('Merkezlenmiş matrisin transpozu ile kendisi çarpılıp n−1 ile bölünür. Örneğin Age–Fare hücresi yaş ile ücretin birlikte değişim yönünü, Age–Age hücresi yaş varyansını gösterir.')
+
 
     st.dataframe(
         pd.DataFrame(
@@ -219,6 +254,8 @@ def render_covariance_matrix(df):
     )
 
     st.subheader("Pandas Kovaryans Matrisi")
+    st.markdown('Aynı hesaplamanın pandas .cov() ile yapılan halidir. İki matris ayrı analiz değildir; eşleşmeleri matematiksel uygulamayı doğrular.')
+
 
     st.dataframe(
         covariance_pandas.round(4)
@@ -246,6 +283,8 @@ def render_covariance_matrix(df):
     )
 
     show_figure(fig)
+    a,b = columns[:2]
+    st.info(f"Örnek okuma: {a} varyansı {covariance_pandas.loc[a,a]:.3f}; {a}–{b} kovaryansı {covariance_pandas.loc[a,b]:.3f}. İşaret birlikte değişimin yönünü gösterir. Renkler birimlere bağlı büyüklükleri gösterir; korelasyon gücü olarak okunmaz.")
 
     st.info(
         "Köşegen değerler varyans, diğer "
@@ -261,6 +300,8 @@ def render_covariance_matrix(df):
 def render_correlation_methods(df):
 
     st.header("Korelasyon Yöntemleri")
+    st.markdown('**Pearson:** doğrusal ilişki. **Spearman:** değerlerin sıralarına göre monoton ilişki. **Kendall:** gözlem çiftlerinin sıralama uyumu. Üçü de −1 ile +1 arasındadır; farklı türde ilişkileri yakaladıkları için karşılaştırılır.')
+
 
     c1, c2 = st.columns(2)
 
@@ -277,6 +318,10 @@ def render_correlation_methods(df):
         index=1,
         key="corr_y"
     )
+
+    if x_col == y_col:
+        st.warning("İlişkiyi incelemek için iki farklı değişken seçiniz.")
+        return
 
     data = df[[x_col, y_col]].dropna()
 
@@ -348,6 +393,8 @@ def render_correlation_methods(df):
     )
 
     st.subheader("Matematiksel Formüller")
+    st.caption("P-value, sıfır ilişki hipotezi altında gözlenen kadar uç bir sonuç elde etme olasılığıdır (test varsayımları altında). Küçük p, büyük ilişki anlamına gelmez.")
+
 
     st.markdown("**Pearson**")
 
@@ -380,6 +427,8 @@ def render_correlation_methods(df):
     )
 
     st.subheader("Scatter Plot")
+    st.markdown('Kırmızı çizgi en küçük kareler doğrusal eğilimidir; tahmin edilen hayatta kalma çizgisi değildir. Noktalar çizgiye yakınsa doğrusal ilişki daha belirgin olabilir.')
+
 
     fig, ax = plt.subplots(figsize=(9, 5))
 
@@ -396,8 +445,12 @@ def render_correlation_methods(df):
     ax.set_ylabel(y_col)
 
     show_figure(fig)
+    scatter_comment(x, y, x_col, y_col)
+    st.write(f"Spearman: {interpret_r(spearman_value)}; Kendall: {interpret_r(kendall_value)}. Bunlar sıralama ilişkileridir. Pearson ile farklılıkları doğrusal olmayan monoton ilişki veya aykırı değerlerden kaynaklanabilir.")
 
     st.subheader("Spearman Sıralama Tablosu")
+    st.markdown('Rank X ve Rank Y küçükten büyüğe tüm geçerli gözlemlerin sırasıdır. Eşit değerlere ortalama sıra verilir. Rank Difference sıra farkı, Difference Squared karesidir. Aynı sıralama +1, ters sıralama −1 sonucuna yaklaşır. Örneğin X=[10,20,30], Y=[2,8,100] için sıralar [1,2,3] ve [1,2,3], Spearman=1. Titanic tablosunda ilk 30 satır gösterilir, hesap tüm geçerli çiftleri kapsar. Eşit sıralar varsa basit fark formülü değil sıraların Pearson korelasyonu kullanılır.')
+
     st.caption('Sıralamalar üzerinden monoton ilişkiyi ölçer.')
 
     ranks = pd.DataFrame({
@@ -416,6 +469,8 @@ def render_correlation_methods(df):
     )
 
     st.dataframe(ranks.head(30).round(4))
+    st.info(f"Tüm geçerli çiftler üzerinden Spearman = {spearman_value:.4f}. {interpret_r(spearman_value)} monoton ilişki.")
+
 
     st.caption(
         "P-value değerleri keşif amaçlıdır. "
@@ -431,6 +486,8 @@ def render_correlation_methods(df):
 def render_correlation_matrix(df):
 
     st.header("Correlation Matrix")
+    st.markdown('Tüm seçili özellik çiftlerini karşılaştırırız. Hedefle ilişkili özellikleri ve birbirini tekrar edebilecek girdileri keşfederiz. Bu tablo otomatik özellik seçimi değildir.')
+
 
     data = df.copy()
 
@@ -491,6 +548,8 @@ def render_correlation_matrix(df):
     st.dataframe(correlation.round(4))
 
     st.subheader("Correlation Heatmap")
+    st.markdown('Kırmızı pozitif, mavi negatif, açık renk sıfıra yakın ilişkiyi gösterir. Köşegendeki 1 değerleri değişkenin kendisiyle ilişkisidir. Survived satırına/sütununa bakarak hedefle ilişkileri; diğer hücrelerden girdiler arasındaki ilişkileri okuruz. SexEncoded: erkek=0, kadın=1; Survived: öldü=0, yaşadı=1. Pclass kodu arttıkça bilet sınıfı 1’den 3’e gider.')
+
 
     fig, ax = plt.subplots(figsize=(11, 7))
 
@@ -508,8 +567,14 @@ def render_correlation_matrix(df):
     )
 
     show_figure(fig)
+    pairs = [(a,b,correlation.loc[a,b]) for i,a in enumerate(columns) for b in columns[i+1:] if pd.notna(correlation.loc[a,b])]
+    if pairs:
+        a,b,r = max(pairs,key=lambda t: abs(t[2]))
+        st.info(f"Seçili matriste köşegen dışındaki en yüksek mutlak katsayı: {a} – {b}: {interpret_r(r)}. Bu ilişkiyi özellik seçimi deneylerinde inceleyebiliriz; otomatik silme yapılmaz.")
 
     st.subheader("Gözlem Sayısı Matrisi")
+    st.markdown('Her hücre ilgili iki sütunun birlikte eksiksiz olduğu yolcu sayısıdır. Pairwise yönteminde hücreler farklı örneklemlerden gelebilir; Listwise tüm çiftlerde aynı satırları kullanır.')
+
 
     valid = selected_data.notna().astype(int)
 
@@ -546,6 +611,10 @@ def render_correlation_matrix(df):
             target_corr,
             horizontal=True
         )
+        if not target_corr.empty:
+            name = target_corr.index[0]
+            st.info(f"Hedefle en yüksek mutlak katsayı: {name}, {interpret_r(target_corr.iloc[0])}. Bu tek değişkenli ilişki, modeldeki önem veya doğruluk değildir.")
+
 
     st.caption(
         "Pclass sıralı kategorik değişkendir. "
@@ -566,6 +635,8 @@ def render_correlation_matrix(df):
 def render_point_biserial(df):
 
     st.header("Point-Biserial Correlation")
+    st.markdown('Bir sayısal özellik ile iki sınıflı değişken arasındaki ilişkiyi ölçer. Örneğin hayatta kalanların ücret ortalaması ölenlerden farklı mı? Pozitif katsayı 1 grubunun ortalamasının daha yüksek olduğunu gösterir.')
+
 
     numeric_col = st.selectbox(
         "Sayısal değişken",
@@ -649,6 +720,8 @@ def render_point_biserial(df):
     )
 
     show_figure(fig)
+    st.info(f"{numeric_col} ortalaması: 0 grubu = {summary.loc[0, 'mean']:.2f}, 1 grubu = {summary.loc[1, 'mean']:.2f}. İlişki: {interpret_r(coefficient)}. " + ("1 grubunun ortalaması daha yüksek." if coefficient > 0 else "0 grubunun ortalaması daha yüksek." if coefficient < 0 else "Grup ortalamaları eşit."))
+    st.caption("Kutu grafiğinde orta çizgi medyan, kutu ortadaki %50, dış noktalar olası aykırı değerlerdir. Survived için 0=öldü, 1=yaşadı; Sex için 0=erkek, 1=kadın.")
 
     st.info(
         "Point-Biserial, 0 ve 1 olarak "
@@ -698,6 +771,8 @@ def calculate_cramers_v(table):
 def render_categorical_relationship(df):
 
     st.header("Chi-Square ve Cramér's V")
+    st.markdown('İki kategorik değişken için Pearson sayısal kodları yerine frekansları kullanırız. Ki-kare bağımsızlık hipotezini test eder; Cramér’s V ilişkinin büyüklüğünü 0–1 aralığında özetler, yön göstermez.')
+
 
     c1, c2 = st.columns(2)
 
@@ -735,6 +810,8 @@ def render_categorical_relationship(df):
     )
 
     st.subheader("Observed Frequencies")
+    st.markdown('Gerçekte gözlenen yolcu sayılarıdır; model tahmini değildir.')
+
 
     st.dataframe(table)
 
@@ -745,6 +822,8 @@ def render_categorical_relationship(df):
     )
 
     st.subheader("Expected Frequencies")
+    st.markdown('İki değişken bağımsız olsaydı beklenen sayılardır. Satır toplamı × sütun toplamı / genel toplam ile hesaplanır.')
+
 
     st.dataframe(expected_df.round(4))
 
@@ -768,6 +847,8 @@ def render_categorical_relationship(df):
     ) / expected_df
 
     st.subheader("Chi-Square Katkı Matrisi")
+    st.markdown('Her hücre gözlenen ile beklenen sayının farkının ki-kare istatistiğine katkısını gösterir. Büyük katkı bağımsızlık varsayımından daha fazla sapma demektir; farkın yönü için gözlenen ve beklenen tabloları karşılaştır.')
+
 
     st.dataframe(contributions.round(4))
 
@@ -780,6 +861,8 @@ def render_categorical_relationship(df):
     c3.metric("Serbestlik Derecesi", dof)
 
     c4.metric("Cramér's V", f"{v:.4f}")
+    st.caption(f"Cramér’s V = {v:.3f}; p = {p_value:.3g}. P-değeri ilişkinin büyüklüğü değildir. V yön göstermez.")
+
 
     alpha = st.selectbox(
         "Anlamlılık düzeyi",
@@ -806,10 +889,14 @@ def render_categorical_relationship(df):
     if p_value < alpha:
 
         st.success("H₀ reddedilir.")
+        st.write(f"{row_col} ile {col_col} arasında bağımsızlık varsayımına karşı istatistiksel kanıt var (p < {alpha}). Bu, nedensellik değildir.")
+
 
     else:
 
         st.info("H₀ reddedilemez.")
+        st.write("Bağımsızlığı reddetmek için yeterli kanıt yok; bağımsızlık kanıtlanmış değildir.")
+
 
     st.caption(
         "Yates düzeltmesi uygulanmadı. "
@@ -831,6 +918,8 @@ def render_categorical_relationship(df):
     show_figure(fig)
 
     st.subheader("Cramér's V Matrisi")
+    st.markdown('Her hücre iki kategorik değişkenin ilişki büyüklüğüdür. 0 bağımsızlığa yakın, 1 güçlü/tam ilişkiye yakın değer demektir; örneklem ve tablo boyutu yorumda önemlidir. Köşegen 1 karşılaştırma amaçlıdır.')
+
 
     matrix = pd.DataFrame(
         np.nan,
@@ -929,6 +1018,8 @@ def calculate_vif(data):
 def render_multicollinearity(df):
 
     st.header("Multicollinearity ve VIF")
+    st.markdown('**Variance Inflation Factor (Varyans Şişirme Faktörü):** Bir girdinin diğer girdilerle ne ölçüde doğrusal açıklanabildiğini ölçer. Özellikle doğrusal ve lojistik regresyon katsayılarının kararlılığı için önemlidir. R² burada hayatta kalma başarısı değil, bir özelliği diğerlerinden tahmin eden yardımcı regresyonun skorudur. VIF=1 bağlantı yok; 5 ve 10 yaklaşık uyarı sınırları; sonsuz tam doğrusal bağımlılık demektir.')
+
     st.caption('Bir özelliğin diğerleriyle doğrusal bağımlılığını inceler.')
 
     st.latex(
@@ -976,6 +1067,9 @@ def render_multicollinearity(df):
     finite = result[
         np.isfinite(result["VIF"])
     ]
+    for _, item in result.iterrows():
+        st.write(f"**{item['Feature']}**: VIF = {item['VIF']:.3g}; {item['Yorum']}. " + ("Diğer girdilerden tam doğrusal olarak hesaplanabiliyor." if np.isinf(item['VIF']) else "Yüksek değerlerde katsayı kararlılığı ve alternatif özellik setleri incelenmeli." if item['VIF'] >= 5 else "Bu ölçüte göre belirgin yüksek doğrusal bağımlılık yok." if pd.notna(item['VIF']) else "Sabit özellik veya tanımsız sonuç."))
+
 
     if not finite.empty:
 
@@ -1045,6 +1139,8 @@ def render_multicollinearity(df):
 def render_correlation_lab():
 
     st.header("Korelasyon Deney Laboratuvarı")
+    st.markdown('Sentetik örneklerle yöntemlerin farkını öğreniyoruz. Pozitif/negatif doğrusal örnekte işaret değişir; kübik örnekte Spearman monotonluğu yakalar; U biçiminde Pearson sıfıra yakın olsa da ilişki vardır. Gürültü ve aykırı değer ekleyerek katsayıların değişimini gözlemle.')
+
 
     relationship = st.selectbox(
         "İlişki türü",
@@ -1153,6 +1249,8 @@ def render_correlation_lab():
     ax.legend()
 
     show_figure(fig)
+    scatter_comment(x, y, "X", "Y")
+    st.write(f"Spearman: {interpret_r(spearmanr(x,y)[0])}; Kendall: {interpret_r(kendalltau(x,y)[0])}.")
 
     st.caption(
         "Bu bölüm sentetik verilerle çalışır. "
@@ -1167,6 +1265,8 @@ def render_correlation_lab():
 def render_math_lab():
 
     st.header("Elle Kovaryans ve Korelasyon Hesabı")
+    st.markdown('Bu bölüm küçük örnek üzerinde formüllerin nasıl çalıştığını doğrular. Ortalama → sapma → varyans → standart sapma → kovaryans → korelasyon adımlarını takip et. X ve Y örnek değerlerdir, Titanic yolcuları veya model tahmini değildir.')
+
 
     defaults = pd.DataFrame({
         "X": [2.0, 4.0, 6.0, 8.0, 10.0],
@@ -1368,6 +1468,8 @@ def render_math_lab():
         )
 
     st.subheader("Adım 9 - Kendall Tau-b")
+    st.markdown('Concordant: iki gözlemin X ve Y sırası aynı yönde. Discordant: ters yönde. Ties X/Y: yalnız ilgili değişkende eşitlik. Tau-b eşitlikleri dikkate alır.')
+
 
     concordant = 0
     discordant = 0
@@ -1429,6 +1531,8 @@ def render_math_lab():
     )
 
     st.subheader("Matematik ve Python Karşılaştırması")
+    st.markdown('Elle hesaplanan sonuçların NumPy/SciPy sonuçlarıyla eşleşmesi beklenir. Bu doğrulama model performans testi değildir.')
+
 
     comparison = pd.DataFrame({
         "Yöntem": [
@@ -1464,6 +1568,7 @@ def render_math_lab():
     ax.set_ylabel("Y")
 
     show_figure(fig)
+    scatter_comment(x, y, "X", "Y")
 
 
 # ==========================================

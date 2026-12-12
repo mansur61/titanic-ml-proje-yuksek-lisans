@@ -288,6 +288,8 @@ def render_z_test(alpha):
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X standart normal Z değeri, Y yoğunluk. Kırmızı alan H0 altında reddetme bölgesi (toplam alpha={alpha:.3f}); siyah kesik çizgi gözlenen Z={z:.3f}. p={p_value:.4g}: {'H0 reddedilir' if p_value<=alpha else 'H0 reddedilemez'}. Kırmızı alan p-değeri değildir.")
 
 
 # =====================================================
@@ -400,6 +402,8 @@ def render_one_sample_t_test(df, alpha):
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X yaş, Y gözlem sayısı; eğri dağılımın yumuşatılmış görünümüdür. Yeşil çizgi örneklem ortalaması {mean:.2f}, kırmızı referans {reference:.2f}. Farkın anlamlılığı çizgi mesafesinden değil t-testinden anlaşılır (p={result.pvalue:.4g}).")
 
 
 # =====================================================
@@ -519,6 +523,8 @@ def render_welch_test(df, alpha):
     )
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X Survived (0 öldü, 1 yaşadı), Y yaş. Boxplot medyan, çeyrekler ve aykırı noktaları; violin genişliği yoğunluğu gösterir. Yaşayanların ortalaması {survived.mean():.2f}, ölenlerin {not_survived.mean():.2f}. Welch p={result.pvalue:.4g}; görsel örtüşme tek başına test kararı değildir.")
 
 
 # =====================================================
@@ -579,6 +585,8 @@ def render_paired_test(alpha):
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Her çizgi aynı kişinin önce/sonra ölçümüdür. Aşağı eğim azalma, yukarı eğim artış demektir. Ortalama önce {np.mean(before):.2f}, sonra {np.mean(after):.2f}; eşleştirilmiş test p={result.pvalue:.4g}. Bu temsili örnektir.")
 
 
 # =====================================================
@@ -658,6 +666,8 @@ def render_proportion_test(df, alpha):
     st.bar_chart(
         summary.set_index("Grup")["Oran"]
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X cinsiyet, Y gerçek hayatta kalma oranı (0–1). Kadın {female_rate:.2%}, erkek {male_rate:.2%}; fark {(female_rate-male_rate)*100:.2f} yüzde puan. Bu model tahmini değil, gözlenen orandır; anlamlılık oran testiyle belirlenir.")
 
 
 # =====================================================
@@ -793,6 +803,8 @@ def render_chi_square(df, alpha):
     axes[1].set_title("Expected")
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("Sol matris gerçek sayılar, sağ matris bağımsızlık varsayımında beklenen sayılardır. Aynı hücreleri karşılaştırın; büyük sapmalar ki-kare istatistiğine katkı verir. Renk ölçekleri ayrı olabilir, sayılara bakın. p ilişki kanıtını, Cramér V ilişki gücünü gösterir; nedensellik değildir.")
 
 
 # =====================================================
@@ -876,6 +888,8 @@ def render_nonparametric(df, alpha):
     axes[1].set_title("Survived = 0")
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("Q-Q grafiklerinde X teorik normal dağılım kuantilleri, Y gözlenen kuantillerdir. Noktalar referans çizgisine yakınsa normal dağılımla uyumlu görünür; sistematik kıvrım ve uç sapmalar uyumsuzluk belirtisidir. Sol yaşayanlar, sağ ölenler; grafik tek başına kesin normallik testi değildir.")
 
     result = stats.mannwhitneyu(
         group1,
@@ -924,6 +938,8 @@ def render_nonparametric(df, alpha):
     )
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Boxplot grupların medyan ve yayılımını, histogram gözlem sayısını ve KDE dağılım şeklini gösterir. {feature} için rank-biserial={rank_biserial:.3f}; işaret grup sıralamasının yönünü, mutlak değer gücünü gösterir. Mann–Whitney genel olarak dağılım/sıralama farkını inceler; yalnızca medyan testi değildir.")
 
 
 # =====================================================
@@ -1045,6 +1061,8 @@ def render_anova(df, alpha):
     )
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X bilet sınıfı, Y yaş. Kutunun orta çizgisi medyan, sınırları Q1/Q3; noktalar aykırı gözlemlerdir. Grupların merkez ve yayılımlarını karşılaştırın. Test p={result.pvalue:.4g}; anlamlılık en az bir farkı gösterir, hangi çiftin farklı olduğunu tek başına söylemez.")
 
     st.caption(
         "Anlamlı sonuç hangi grupların farklı "
@@ -1116,6 +1134,8 @@ def render_correlation_test(df, alpha):
     )
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X yaş, Y ücret; her nokta bir yolcu, çizgi doğrusal eğilimdir. Pearson={pearson.statistic:.3f}, Spearman={spearman.statistic:.3f}. İşaret yönü, mutlak büyüklük ilişki gücünü gösterir. Aykırı ücretler Pearson'ı etkileyebilir. Korelasyon nedensellik veya model katkısı değildir.")
 
     st.caption(
         "Korelasyon nedensellik anlamına gelmez."
@@ -1225,6 +1245,8 @@ def render_confidence_interval(df):
     ax.grid(alpha=0.2)
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("Her nokta grup ortalaması, yatay çizgi seçilen güven düzeyindeki ortalama güven aralığıdır. Uzun aralık daha fazla belirsizlik gösterir; bireysel yolcuların dağılım aralığı değildir. Aralıkların örtüşmesi tek başına gruplar arası hipotez testi yerine geçmez.")
 
 
 # =====================================================
@@ -1335,6 +1357,8 @@ def render_error_types():
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("X test istatistiği, Y yoğunluk. H0 ve H1 eğrileri iki varsayımsal dağılımdır. Kırmızı alan Tip I hata (H0 doğruyken reddetme), turuncu Tip II hata (H1 geçerliyken reddedememe); güç 1-beta'dır. Siyah çizgi karar sınırıdır.")
 
     c1, c2, c3 = st.columns(3)
 
@@ -1479,6 +1503,8 @@ def render_power_analysis(alpha):
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X grup başına örnek sayısı, Y istatistiksel güç. Kırmızı hedef güç {target_power:.2%}, yeşil çizgi gereken yaklaşık {np.ceil(required):.0f} kişi/grup. Bu hesap seçilen etki büyüklüğü, alpha ve eşit grup varsayımına bağlıdır; model doğruluğu değildir.")
 
     st.caption(
         "Bu hesaplama eşit büyüklükte iki bağımsız "
@@ -1622,6 +1648,8 @@ def render_multiple_testing(df, alpha):
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X özellik, Y p-değeri (log ölçek). Kırmızı çizgi alpha={alpha:.3f}; altında/eşit olan değerler reddetme ölçütünü karşılar. Düzeltme öncesi {int(result_df['Original Reject'].sum())}, sonrası {int(result_df['Adjusted Reject'].sum())} hipotez reddedildi. Çoklu test düzeltmesi yanlış keşif riskini kontrol eder; etki büyüklüğünü ölçmez.")
 
     st.warning(
         "Bu sonuçlara göre otomatik feature silmiyoruz. "

@@ -308,6 +308,8 @@ def render_linear_regression_lab():
     ax.grid(alpha=0.2)
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X çalışma saati, Y sınav puanıdır. Noktalar gerçek puanları, çizgi tahminleri, kırmızı kesikler hataları gösterir. Çizgi noktalara yaklaştıkça hata azalır. Şu anda MAE {mae:.2f} puan, MSE {mse:.2f}; weight eğimi, bias başlangıç seviyesini değiştirir. Bu temsili deneydir.")
 
     st.dataframe(
         pd.DataFrame({
@@ -424,10 +426,14 @@ def render_gradient_lab():
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Yatay eksen weight, dikey eksen loss. Parabolün minimumu w=3 ve loss=0'dır. İşaretli noktalar ardışık güncellemeler; son weight {history.iloc[-1]['Weight']:.4f}. Minimuma yaklaşmak yakınsama, uzaklaşmak ıraksamadır. Bu fonksiyonda 0<learning rate<1 yakınsar; 0.5 tek adımda minimuma ulaşır.")
 
     st.line_chart(
         history.set_index("Iteration")["Loss"]
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X iterasyon, Y loss. Başlangıç {history.iloc[0]['Loss']:.4g}, son {history.iloc[-1]['Loss']:.4g}. Düşüş optimizasyonun ilerlediğini, artış kararsızlığı gösterir. Yataylaşma tek başına minimuma ulaşıldığını kanıtlamaz.")
 
     st.dataframe(
         history,
@@ -522,6 +528,8 @@ def render_titanic_training(df):
 
         if model.history:
             st.line_chart(model.history)
+            st.markdown("**Grafik nasıl yorumlanır?**")
+            st.info("X tamamlanan epoch (0 başlangıç), Y eğitim MSE. Grafik yalnızca kaydedilmiş sonlu değerleri içerir; taşma yapan son adım görünmeyebilir. Divergence durumunda öğrenme hızını azaltıp scaling deneyin.")
 
         return
 
@@ -559,6 +567,8 @@ def render_titanic_training(df):
     st.line_chart(
         history.set_index("Epoch")
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X epoch, Y tüm eğitim verisindeki MSE. İlk hata {model.history[0]:.4g}, son hata {model.history[-1]:.4g}. Azalma eğitim uyumunun iyileştiğini gösterir; SGD dalgalanabilir. Bu validation başarısı değildir.")
 
     st.subheader("Öğrenilen Parametreler")
 
@@ -577,6 +587,8 @@ def render_titanic_training(df):
     st.bar_chart(
         weights_df.set_index("Feature")
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Her çubuk bir özelliğin regresyon katsayısıdır. Pozitif katsayı diğer özellikler sabitken Fare tahminini artırır, negatif azaltır. En büyük mutlak katsayı {weights_df.loc[weights_df['Weight'].abs().idxmax(), 'Feature']}. Ölçekleme {'açık: sayısal özellikler standart sapma biriminde' if use_scaling else 'kapalı: katsayı büyüklükleri farklı birimler nedeniyle doğrudan karşılaştırılamaz'}. Nedensellik göstermez.")
 
     st.subheader("Gerçek ve Tahmin Edilen Fare")
 
@@ -604,6 +616,8 @@ def render_titanic_training(df):
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X gerçek Fare, Y tahmin edilen Fare. Kırmızı köşegen kusursuz tahmindir; üstündeki noktalar fazla, altındakiler düşük tahmindir. Ortalama mutlak hata {mae:.2f}, R² {r2:.3f}. Bunlar eğitim verisi sonuçlarıdır; yeni yolcu başarısı değildir.")
 
     st.dataframe(
         pd.DataFrame({
@@ -720,6 +734,8 @@ def render_learning_rate_comparison(df):
     ax.grid(alpha=0.2)
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("Her çizgi farklı learning rate için epoch başına eğitim MSE değeridir. Düşük ve istikrarlı hata tercih edilir; yükselen veya erken kesilen eğri divergence gösterebilir (tablodaki durumla kontrol edin). Symlog ekseninde eşit görsel mesafeler eşit hata farkı değildir. Aynı epoch bütçesinde karşılaştırıyoruz.")
 
 
 def render_scaling_comparison(df):
@@ -783,6 +799,8 @@ def render_scaling_comparison(df):
     ax.legend()
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("X epoch, Y eğitim MSE (symlog). Raw Features ve StandardScaler çizgilerini aynı öğrenme hızında karşılaştırın. Daha hızlı düşen ve düşük kalan eğri optimizasyon avantajı gösterir; ölçekleme modelin bağımsız test başarısını tek başına kanıtlamaz. Iraksayan eğriler erken bitebilir.")
 
     st.dataframe(
         pd.DataFrame(results),

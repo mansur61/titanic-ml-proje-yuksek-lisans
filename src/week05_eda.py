@@ -147,6 +147,9 @@ def show_figure(fig):
 def render_numerical(df):
 
     st.header("Tek Değişkenli Sayısal Analiz")
+    st.write('Univariate Analysis — tek bir sayısal değişkenin dağılımını inceleriz. Örneğin yaşların merkezi değeri ve yayılımı nedir?')
+    with st.popover("ℹ️ Açıklama — Tek Değişkenli Sayısal Analiz"):
+        st.write('İstatistikler seçilen eğitim sütunundaki eksik olmayan gözlemlerden hesaplanır. Missing ise eksik gözlem sayısıdır.')
 
     column = st.selectbox(
         "Sayısal değişken",
@@ -157,11 +160,20 @@ def render_numerical(df):
     stats = calculate_eda_statistics(
         df[column]
     )
+    st.caption(f"Kaynak: eğitim kümesindeki {column} sütunu; {stats['Count']} geçerli ve {stats['Missing']} eksik gözlem.")
+    meanings = {
+        "Count": "Geçerli gözlem sayısı", "Missing": "Eksik gözlem sayısı",
+        "Mean": "Aritmetik ortalama", "Median": "Ortadaki değer (P50)",
+        "Variance": "Örneklem varyansı (n−1)", "Std": "Örneklem standart sapması",
+        "Min": "En küçük değer", "Max": "En büyük değer",
+        "Q1": "25. yüzdelik", "Q3": "75. yüzdelik", "IQR": "Q3 − Q1; ortadaki %50'nin yayılımı",
+        "Skewness": "Dağılımın asimetrisi", "Kurtosis": "Normal dağılıma göre kuyruk ağırlığı (excess)"
+    }
 
     st.dataframe(
         pd.DataFrame(
-            stats.items(),
-            columns=["İstatistik", "Değer"]
+            [(key, value, meanings[key]) for key, value in stats.items()],
+            columns=["İstatistik", "Değer", "Anlamı"]
         ).round(4),
         hide_index=True
     )
@@ -224,6 +236,9 @@ def render_numerical(df):
 def render_univariate_graphs(df):
 
     st.header("Tek Değişkenli Grafikler")
+    st.write('Histogram, KDE, Box Plot ve Violin Plot ile tek bir değişkenin dağılımını inceleriz.')
+    with st.popover("ℹ️ Açıklama — Tek Değişkenli Grafikler"):
+        st.write('Grafikler eksik olmayan eğitim gözlemlerini kullanır; model eğitmez.')
 
     column = st.selectbox(
         "Sayısal değişken",
@@ -239,11 +254,11 @@ def render_univariate_graphs(df):
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Sturges Bin", sturges)
+    c1.metric("Sturges Bin", sturges, help="Gözlem sayısına göre önerilen histogram aralığı sayısı.")
 
-    c2.metric("FD Width", f"{width:.4f}")
+    c2.metric("FD Width", f"{width:.4f}", help="Freedman–Diaconis: IQR ve gözlem sayısından hesaplanan aralık genişliği.")
 
-    c3.metric("FD Bin", fd_bins)
+    c3.metric("FD Bin", fd_bins, help="Freedman–Diaconis yönteminin önerdiği aralık sayısı.")
 
     bin_method = st.radio(
         "Histogram aralık yöntemi",
@@ -277,7 +292,9 @@ def render_univariate_graphs(df):
     )
 
     st.subheader("Histogram ve KDE")
-    st.caption('Sayısal değerlerin aralıklara göre frekansını gösterir.')
+    st.write('Histogram değerleri aralıklara ayırır; KDE dağılımın yumuşatılmış yoğunluk tahminidir.')
+    with st.popover("ℹ️ Açıklama — Histogram ve KDE"):
+        st.write('Density seçilirse toplam histogram alanı 1 olur; yükseklik doğrudan yolcu sayısı değildir.')
 
     fig, ax = plt.subplots(figsize=(10, 4))
 
@@ -298,7 +315,9 @@ def render_univariate_graphs(df):
     show_figure(fig)
 
     st.subheader("Box Plot ve Violin Plot")
-    st.caption('Medyan, çeyrekler ve olası uç değerleri gösterir.')
+    st.write('Box Plot medyanı, çeyrekleri ve olası aykırı değerleri; Violin Plot ise bunlara ek olarak tahmini yoğunluğun şeklini gösterir.')
+    with st.popover("ℹ️ Açıklama — Box Plot ve Violin Plot"):
+        st.write('Geniş violin bölgeleri daha yüksek tahmini yoğunluğu temsil eder.')
 
     c1, c2 = st.columns(2)
 
@@ -348,6 +367,9 @@ def render_univariate_graphs(df):
     ]
 
     st.subheader("IQR Aykırı Değer Analizi")
+    st.write('Q1 ve Q3 arasındaki fark IQR değeridir. Q1 − 1,5 × IQR ve Q3 + 1,5 × IQR sınırları dışındaki gözlemleri işaretliyoruz.')
+    with st.popover("ℹ️ Açıklama — IQR Aykırı Değer Analizi"):
+        st.write('Yüksek bilet ücreti gerçek olabilir. Akademik nihai modelde Fare değerlerini bu sınırlarla kesmedik.')
 
     c1, c2, c3 = st.columns(3)
 
@@ -370,6 +392,9 @@ def render_univariate_graphs(df):
     )
 
     st.subheader("Stem-and-Leaf")
+    st.write('Gövde-yaprak gösterimi küçük veri gruplarında dağılımı ve tek tek değerleri birlikte gösterir.')
+    with st.popover("ℹ️ Açıklama — Stem-and-Leaf"):
+        st.write('Örneğin 2 | 2 6, 22 ve 26 yaşlarını temsil eder. Bu bir model girdisi değildir.')
 
     st.code(
         create_stem_leaf(
@@ -391,6 +416,9 @@ def render_univariate_graphs(df):
 def render_categorical(df):
 
     st.header("Kategorik Değişken Analizi")
+    st.write('Tek değişkenli kategorik analiz: her kategorinin yolcu sayısını ve toplam içindeki payını inceleriz. Bar Chart sayıları, Pie Chart oranları gösterir.')
+    with st.popover("ℹ️ Açıklama — Kategorik Değişken Analizi"):
+        st.write('Yüzde = kategori sayısı / eğitim yolcusu sayısı × 100. Eksikler ayrı Missing kategorisidir.')
 
     column = st.selectbox(
         "Kategorik değişken",
@@ -456,8 +484,14 @@ def render_categorical(df):
 def render_bivariate(df):
 
     st.header("İki Değişkenli Analiz")
+    st.write('Bivariate Analysis — iki değişken arasındaki ilişkiyi inceleriz. Örneğin cinsiyet ile gerçek hayatta kalma durumu.')
+    with st.popover("ℹ️ Açıklama — İki Değişkenli Analiz"):
+        st.write('Gözlenen ilişki nedensellik veya model başarısı değildir.')
 
     st.subheader("Scatter Plot")
+    st.write('Her nokta bir yolcudur. İki sayısal değişkenin birlikte nasıl değiştiğini ve olası kümeleri gösterir.')
+    with st.popover("ℹ️ Açıklama — Scatter Plot"):
+        st.write('Örneğin Age ve Fare arasındaki ilişkiyi inceleriz; eksik koordinatlı gözlemler çizilmez.')
 
     c1, c2 = st.columns(2)
 
@@ -486,6 +520,9 @@ def render_bivariate(df):
     show_figure(fig)
 
     st.subheader("Crosstab")
+    st.write('Çapraz tablo iki kategorik değişkenin birlikte görülme sıklığını gösterir. Heatmap aynı tabloyu renklerle görselleştirir.')
+    with st.popover("ℹ️ Açıklama — Crosstab"):
+        st.write('none: sayı; index: satır içi yüzde; columns: sütun içi yüzde; all: tüm tablo içindeki yüzde. Hayatta kalma oranı için index seçilebilir.')
 
     row_col = st.selectbox(
         "Satır değişkeni",
@@ -529,6 +566,9 @@ def render_bivariate(df):
     show_figure(fig)
 
     st.subheader("Group-wise Statistics")
+    st.write('Gruplara göre istatistik: örneğin her bilet sınıfındaki yaş ortalamasını ve medyanını ayrı ayrı hesaplarız.')
+    with st.popover("ℹ️ Açıklama — Group-wise Statistics"):
+        st.write('Count seçilen sayısal sütundaki geçerli gözlemleri sayar; eksikler hesap dışıdır.')
 
     group_col = st.selectbox(
         "Gruplandırılacak değişken",
@@ -568,6 +608,9 @@ def render_bivariate(df):
     show_figure(fig)
 
     st.subheader("Hayatta Kalma Oranları")
+    st.write('Her grubun gerçek hayatta kalan yolcu sayısını o grubun etiketli yolcu sayısına bölüp 100 ile çarpıyoruz. Bunlar model tahmini değildir.')
+    with st.popover("ℹ️ Açıklama — Hayatta Kalma Oranları"):
+        st.write('Gruplama sütunu eksik olan kayıtlar bu tabloda yer almaz.')
 
     rates = (
         df.groupby(row_col)["Survived"]
@@ -596,8 +639,14 @@ def render_bivariate(df):
 def render_multivariate(df):
 
     st.header("Çok Değişkenli Analiz")
+    st.write('Multivariate Analysis — ikiden fazla değişkeni birlikte inceleriz. Örneğin yaş, ücret, aile büyüklüğü ve hayatta kalma.')
+    with st.popover("ℹ️ Açıklama — Çok Değişkenli Analiz"):
+        st.write('Birden fazla özelliğin birlikte incelenmesi özellik mühendisliği için fikir verir.')
 
     st.subheader("Bubble Plot")
+    st.write('X: yaş, Y: ücret, renk: gerçek Survived etiketi, nokta büyüklüğü: FamilySize.')
+    with st.popover("ℹ️ Açıklama — Bubble Plot"):
+        st.write('FamilySize = SibSp + Parch + 1; büyük nokta daha büyük aileyi temsil eder.')
 
     fig, ax = plt.subplots(figsize=(10, 5))
 
@@ -615,6 +664,9 @@ def render_multivariate(df):
     show_figure(fig)
 
     st.subheader("Faceted Plot")
+    st.write('Cinsiyete göre ayrı grafiklerde bilet sınıfının gerçek hayatta kalma oranını karşılaştırırız.')
+    with st.popover("ℹ️ Açıklama — Faceted Plot"):
+        st.write('Survived 0/1 olduğundan ortalaması gerçek hayatta kalma oranıdır. 0,8 = %80.')
 
     g = sns.catplot(
         data=df,
@@ -637,6 +689,9 @@ def render_multivariate(df):
     show_figure(g.figure)
 
     st.subheader("Conditioned Violin Plot")
+    st.write('Bilet sınıfı ve gerçek hayatta kalma durumuna göre yaş dağılımlarını karşılaştırırız.')
+    with st.popover("ℹ️ Açıklama — Conditioned Violin Plot"):
+        st.write('Grafik yaş bilgisi mevcut yolcuları kullanır.')
 
     fig, ax = plt.subplots(figsize=(10, 5))
 
@@ -653,6 +708,9 @@ def render_multivariate(df):
     show_figure(fig)
 
     st.subheader("Parallel Coordinates")
+    st.write('Her çizgi bir yolcuyu, her dikey eksen bir özelliği temsil eder. Çok boyutlu örüntüleri incelemek için kullanılır.')
+    with st.popover("ℹ️ Açıklama — Parallel Coordinates"):
+        st.write('Ölçekleme yalnızca seçilen grafik örneklemine uygulanır; model eğitimi için kullanılmaz.')
 
     columns = [
         "Age",
@@ -718,6 +776,9 @@ def render_multivariate(df):
 def render_transform_comparison(df):
 
     st.header("Dağılım Dönüşümü Karşılaştırması")
+    st.write('Log1p = ln(1+x). Büyük pozitif değerleri sıkıştırarak sağa çarpıklığı azaltabilir.')
+    with st.popover("ℹ️ Açıklama — Dağılım Dönüşümü Karşılaştırması"):
+        st.write('Dağılımın düzelmesi performans artışını garanti etmez. Akademik nihai modellerde bu dönüşüm tercih edilmedi.')
 
     column = st.selectbox(
         "Değişken",
@@ -791,6 +852,9 @@ def render_transform_comparison(df):
 def render_math_lab():
 
     st.header("Skewness ve Kurtosis Hesabı")
+    st.write('Bu laboratuvar yapay sayılarla çarpıklık ve kuyruk ağırlığı hesaplamasını öğretir; Titanic modelini eğitmez.')
+    with st.popover("ℹ️ Açıklama — Skewness ve Kurtosis Hesabı"):
+        st.write('Pandas ve SciPy örneklem düzeltmesi nedeniyle elle hesaplanan değerlerden farklı sonuç verebilir.')
 
     defaults = [10.0, 10.0, 10.0, 50.0]
 
@@ -895,6 +959,9 @@ def render_math_lab():
 def render_summary():
 
     st.header("Haftalık Özet")
+    st.write('EDA bir makine öğrenmesi algoritması değildir. Veri hazırlama ve özellik seçimi kararlarını destekleyen keşif sürecidir.')
+    with st.popover("ℹ️ Açıklama — Haftalık Özet"):
+        st.write('EDA bulguları doğrulama deneyleriyle sınanmalıdır.')
 
     summary = pd.DataFrame({
         "Yöntem": [
@@ -951,13 +1018,30 @@ def render_summary():
 def render(df):
 
     st.title(
-        "Hafta 05 - EDA ve Görselleştirme"
+        "Hafta 05 - Keşifsel Veri Analizi (EDA)"
     )
 
-    st.markdown('**Amaç:** Grafiklerle dağılımları ve ilişkileri keşfetmek.\n\n**Neden gerekli?** Özet istatistikler tek başına çarpıklığı, uç değerleri ve grup farklarını göstermeyebilir.\n\n**Titanic uygulaması:** Eğitim kümesi üzerinde histogram, kutu grafiği ve çok değişkenli analiz yapılır.')
+    st.markdown("""
+    **EDA: Exploratory Data Analysis (Keşifsel Veri Analizi)**
+
+    Model eğitiminden önce veri setini istatistikler ve grafiklerle inceleyerek anlamlandırma sürecidir.
+
+    **Neden EDA yapıyoruz?**
+    - Verinin dağılımını, eksik ve aykırı değerleri anlamak.
+    - Değişkenler arasındaki ilişkileri keşfetmek.
+    - Model eğitiminde faydalı olabilecek özellikleri belirlemek.
+    - Ön işleme yöntemlerine bilinçli karar vermek.
+
+    **Bu haftada model eğitilmiyor.**
+    """)
+    st.dataframe(pd.DataFrame([
+        ("Univariate (Tek değişkenli)", "Bir değişken", "Yaş dağılımı"),
+        ("Bivariate (İki değişkenli)", "İki değişken", "Cinsiyet ve hayatta kalma"),
+        ("Multivariate (Çok değişkenli)", "İkiden fazla değişken", "Cinsiyet, sınıf ve hayatta kalma")
+    ], columns=["Analiz türü", "Amaç", "Titanic örneği"]), hide_index=True)
     with st.popover("ℹ️ Model eğitimine katkısı"):
-        st.write('Grafikler özellik üretimi ve yöntem seçimi için fikir verir; tek başına model başarısı veya nedensellik göstermez.')
-    st.caption('Grafikler özellik üretimi ve yöntem seçimi için fikir verir; tek başına model başarısı veya nedensellik göstermez.')
+        st.write("Örneğin Fare dağılımı log dönüşümünü denemek için, grup farkları ise özellik seçimi için fikir verir. EDA tek başına performans artışını veya nedenselliği kanıtlamaz.")
+    st.caption("EDA bulguları sonraki haftalarda eğitim ve doğrulama deneyleriyle değerlendirilir.")
 
     train_df, test_df = split_data(df)
 
@@ -971,11 +1055,11 @@ def render(df):
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Toplam Veri", len(df))
+    c1.metric("Toplam Veri", len(df), help="train.csv içindeki toplam etiketli yolcu sayısı.")
 
-    c2.metric("EDA Eğitim Verisi", len(eda_df))
+    c2.metric("EDA Eğitim Verisi", len(eda_df), help="Analiz edilen %80 eğitim alt kümesi.")
 
-    c3.metric("Ayrılan Test", len(test_df))
+    c3.metric("Ayrılan Test", len(test_df), help="EDA dışında tutulan %20 bağımsız yerel test kümesi; Kaggle test.csv değildir.")
 
     st.info(
         "Analiz yalnızca eğitim alt kümesinde "
@@ -987,8 +1071,8 @@ def render(df):
         "Sayısal İstatistik": render_numerical,
         "Histogram / KDE / Box": render_univariate_graphs,
         "Kategorik Analiz": render_categorical,
-        "Bivariate": render_bivariate,
-        "Multivariate": render_multivariate,
+        "İki Değişkenli (Bivariate)": render_bivariate,
+        "Çok Değişkenli (Multivariate)": render_multivariate,
         "Dönüşüm Karşılaştırma": render_transform_comparison,
         "Matematik Laboratuvarı": None,
         "Haftalık Özet": None

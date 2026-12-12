@@ -771,6 +771,8 @@ def show_evaluation(model, X, y):
     ax.set_title("Confusion Matrix")
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Satırlar gerçek, sütunlar tahmin. TN={matrix[0,0]}, FP={matrix[0,1]}, FN={matrix[1,0]}, TP={matrix[1,1]}. Köşegen doğru tahminlerdir; FP yanlış yaşadı, FN yanlış öldü tahminidir. Bu grafik verilen değerlendirme kümesine aittir.")
 
     report = classification_report(
         y,
@@ -810,6 +812,8 @@ def show_evaluation(model, X, y):
     )
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Sol ROC: X yanlış pozitif oranı, Y recall; sol üst ideal, köşegen rastgele referans. AUC={roc_auc_score(y, probabilities):.4f}. Sağ PR: X recall, Y precision; sağ üst tercih edilir. İkisi farklı eşiklerdeki performansı gösterir, tek bir accuracy değeri değildir.")
 
     return metrics
 
@@ -1045,6 +1049,8 @@ def render_model_comparison(
     ]
 
     st.bar_chart(plot_data)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X model, Y ortalama CV skoru. Seçili {metric} ölçütünde {best['Model']} önde ({best[metric]:.4f}). F1 pozitif sınıf dengesini, accuracy genel doğruluğu, AUC sıralamayı ölçer. Nihai test sonucu değildir.")
 
     fig, ax = plt.subplots(
         figsize=(10, 5)
@@ -1066,6 +1072,8 @@ def render_model_comparison(
     )
 
     show_figure(fig)
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info("Çubuk yüksekliği ortalama validation F1, hata çizgileri fold standart sapmasıdır (güven aralığı değil). Yüksek ortalama ve düşük değişkenlik tercih edilebilir; küçük farklar kesin üstünlük kanıtı değildir.")
 
     st.caption(
         "Hata çubukları fold standart sapmasını "
@@ -1476,6 +1484,8 @@ def render_learning_curve(
         ax.grid(alpha=0.2)
 
         show_figure(fig)
+        st.markdown("**Grafik nasıl yorumlanır?**")
+        st.info(f"X eğitim örneği sayısı, Y {scoring} skoru. Son noktada train={train_mean[-1]:.3f}, validation={val_mean[-1]:.3f}. Gölgeler fold standart sapmasıdır. Validation artıyorsa daha fazla veri faydalı olabilir; büyük train-validation farkı aşırı öğrenme belirtisidir.")
 
         st.caption(
             "Gölgeli alanlar fold standart sapmasını "
@@ -1641,6 +1651,8 @@ def render_validation_curve(
         ax.grid(alpha=0.2)
 
         show_figure(fig)
+        st.markdown("**Grafik nasıl yorumlanır?**")
+        st.info(f"X hiperparametre ({parameter}), Y {scoring}. En yüksek validation skoru {result['Validation Score'].max():.4f}, parametre {values[int(np.argmax(result['Validation Score'].to_numpy()))]}. Train yüksekken validation düşüyorsa aşırı öğrenme belirtisi olabilir. C/gamma ekseni logaritmiktir; seçim validation üzerinden yapılır.")
 
         best = result.loc[
             result["Validation Score"].idxmax()
@@ -2383,6 +2395,8 @@ def render_saved_model():
                 "Feature"
             )["Importance"]
         )
+        st.markdown("**Grafik nasıl yorumlanır?**")
+        st.info(f"X işlenmiş özellik, Y ağacın impurity temelli önem skoru. En yüksek {importance.iloc[0]['Feature']} ({importance.iloc[0]['Importance']:.4f}). İlk 15 gösteriliyor. Önem yön veya nedensellik göstermez; ilişkili özellikler önemi paylaşabilir.")
 
         st.caption(
             "Ağaç tabanlı impurity importance "
@@ -2424,6 +2438,8 @@ def render_saved_model():
                 "Feature"
             )["Coefficient"]
         )
+        st.markdown("**Grafik nasıl yorumlanır?**")
+        st.info(f"X işlenmiş özellik, Y model katsayısı. En büyük mutlak katsayı {coefficients.iloc[0]['Feature']} ({coefficients.iloc[0]['Coefficient']:.4f}). Logistic Regression için pozitif değer diğer özellikler sabitken yaşama log-odds'unu artırır, negatif azaltır. Ölçek ve kodlama önemlidir; katsayı doğrudan olasılık farkı değildir.")
 
         st.caption(
             "Katsayılar işlenmiş özellikler için "

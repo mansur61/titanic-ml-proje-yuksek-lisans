@@ -770,6 +770,8 @@ def display_results(
             ]
         ]
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"X deney, Y ortalama CV skoru (0–1). Accuracy genel doğruluk, F1 precision/recall dengesi, ROC-AUC sıralama başarısıdır. F1 ölçütüne göre en yüksek deney {best['Experiment']} ({best['f1_mean']:.4f}). Küçük farklar kesin üstünlük değildir; bağımsız test sonucu da değildir.")
 
     if "f1_delta_pp" in summary_df:
 
@@ -782,6 +784,8 @@ def display_results(
                 "Experiment"
             )["f1_delta_pp"]
         )
+        st.markdown("**Grafik nasıl yorumlanır?**")
+        st.info("X deney, Y referansa göre F1 farkı (yüzde puan). Sıfır referansla eşit, pozitif iyileşme, negatif düşüş demektir. Örneğin 0.73 → 0.77, +4 yüzde puandır; %4 göreli artış değildir.")
 
     st.subheader("Fold Bazlı Sonuçlar")
 
@@ -1521,6 +1525,8 @@ def render_saved_experiments():
             ]
         ]
     )
+    st.markdown("**Grafik nasıl yorumlanır?**")
+    st.info(f"Kayıtlı deneylerin CV ortalamaları gösterilir. F1 bakımından en yüksek kayıt: {results.loc[results['f1_mean'].idxmax(), 'Experiment']}. Farklı deney koşulları varsa doğrudan nedensel karşılaştırma yapmayın; bunlar nihai test skorları değildir.")
 
     if "f1_delta_pp" in results:
 
@@ -1533,6 +1539,8 @@ def render_saved_experiments():
                 "Experiment"
             )["f1_delta_pp"]
         )
+        st.markdown("**Grafik nasıl yorumlanır?**")
+        st.info("Çubuklar her deneyin kendi referansına göre F1 değişimini yüzde puan olarak gösterir. Pozitif değer katkı, negatif değer kayıp; farklı referanslar aynı başlangıç anlamına gelmez.")
 
     st.download_button(
         "Rapor Verisini İndir",
