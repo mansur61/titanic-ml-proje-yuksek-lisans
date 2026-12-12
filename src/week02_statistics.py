@@ -102,6 +102,11 @@ def render(df):
 
     st.title("Hafta 02 - Tanımlayıcı İstatistik")
 
+    st.markdown('**Amaç:** Merkezi eğilim, yayılım ve konum ölçülerini öğrenmek.\n\n**Neden gerekli?** Eksik veri doldurma, aykırı değer tespiti ve ölçekleme için dağılımı anlamak gerekir.\n\n**Titanic uygulaması:** Seçilen sütunun eksik olmayan değerleri üzerinden istatistik hesaplanır; ham train.csv kullanılır.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Medyan ve IQR sonraki haftalara temel sağlar; burada hesaplanan değerler nihai pipeline içine doğrudan aktarılmaz.')
+    st.caption('Medyan ve IQR sonraki haftalara temel sağlar; burada hesaplanan değerler nihai pipeline içine doğrudan aktarılmaz.')
+
     st.write("""
     Merkezi eğilim, yayılım ve konum
     ölçülerini Titanic verisi üzerinde
@@ -150,11 +155,15 @@ def render(df):
             data.describe().to_frame("Değer")
         )
 
-        st.subheader("Hesapladığımız İstatistikler")
+        st.subheader("Seçilen Sütunun Tanımlayıcı İstatistikleri")
+        st.caption(f"Kaynak: ham train.csv, {column} sütunu; {len(data)} geçerli değer. Eksikler hesaplamaya katılmaz. Varyans ve standart sapma örneklem (n-1) ile hesaplanır.")
+        with st.popover("ℹ️ Bu değerler neden hesaplanıyor?"):
+            st.write("Mean ve Median: merkez ve eksik doldurma adayları; Mode: en sık değer; Std ve Variance: yayılım; Q1, Q3 ve IQR: aykırı değer sınırları; CV: ortalamaya göre göreli yayılım (oran ölçeğinde anlamlı).")
 
         summary = pd.DataFrame([
             {
                 "İstatistik": key,
+                "Ne anlatır?": {"Count":"Geçerli değer sayısı","Missing":"Eksik değer sayısı","Mean":"Aritmetik ortalama","Median":"Ortanca","Mode":"En sık değerler","Variance":"Örneklem varyansı","Std":"Örneklem standart sapması","Min":"En küçük değer","Max":"En büyük değer","Range":"Maksimum - minimum","Q1":"%25 çeyrekliği","Q2":"%50 çeyrekliği","Q3":"%75 çeyrekliği","IQR":"Q3 - Q1","Lower Bound":"Q1 - 1.5 IQR","Upper Bound":"Q3 + 1.5 IQR","CV":"Standart sapma / ortalama (%)"}.get(key, ""),
                 "Değer": (
                     str(value)
                     if isinstance(value, list)
@@ -393,22 +402,6 @@ def render(df):
             outliers[
                 ["PassengerId", "Name", column]
             ]
-        )
-
-        st.subheader("Percentile Hesaplama")
-
-        percentile = st.slider(
-            "Yüzdelik dilim",
-            min_value=0,
-            max_value=100,
-            value=90
-        )
-
-        result = data.quantile(percentile / 100)
-
-        st.metric(
-            f"P{percentile}",
-            f"{result:.2f}"
         )
 
         st.warning("""

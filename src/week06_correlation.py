@@ -398,6 +398,7 @@ def render_correlation_methods(df):
     show_figure(fig)
 
     st.subheader("Spearman Sıralama Tablosu")
+    st.caption('Sıralamalar üzerinden monoton ilişkiyi ölçer.')
 
     ranks = pd.DataFrame({
         "X": x,
@@ -928,6 +929,7 @@ def calculate_vif(data):
 def render_multicollinearity(df):
 
     st.header("Multicollinearity ve VIF")
+    st.caption('Bir özelliğin diğerleriyle doğrusal bağımlılığını inceler.')
 
     st.latex(
         r"VIF_j=\frac{1}{1-R_j^2}"
@@ -1302,6 +1304,7 @@ def render_math_lab():
         return
 
     st.subheader("Adım 7 - Pearson")
+    st.caption('Doğrusal ilişkinin yönünü ve gücünü ölçer; nedensellik göstermez.')
 
     pearson_manual = covariance / (
         std_x * std_y
@@ -1315,6 +1318,7 @@ def render_math_lab():
     )
 
     st.subheader("Adım 8 - Spearman")
+    st.caption('Sıralamalar üzerinden monoton ilişkiyi ölçer.')
 
     rank_x = pd.Series(x).rank(
         method="average"
@@ -1579,6 +1583,11 @@ def render(df):
     st.title(
         "Hafta 06 - Korelasyon ve Kovaryans Analizi"
     )
+
+    st.markdown('**Amaç:** Değişkenlerin birlikte değişimini ve ilişkilerini ölçmek.\n\n**Neden gerekli?** Tekrarlayan bilgi ve hedefle ilişkili özellikler hakkında fikir edinmek gerekir.\n\n**Titanic uygulaması:** Eğitim kümesinde Pearson, Spearman, Kendall, kovaryans ve kategorik ilişki ölçüleri incelenir.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Düşük korelasyon tek başına sütun silme gerekçesi değildir; seçim CV sonuçlarıyla değerlendirilir.')
+    st.caption('Düşük korelasyon tek başına sütun silme gerekçesi değildir; seçim CV sonuçlarıyla değerlendirilir.')
 
     train_df, test_df = split_data(df)
 

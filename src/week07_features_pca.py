@@ -161,6 +161,7 @@ def create_features(df):
 def render_feature_engineering(df):
 
     st.header("Feature Engineering")
+    st.caption('Mevcut bilgilerden yeni model girdileri üretir.')
 
     engineered = create_features(df)
 
@@ -1019,6 +1020,7 @@ def render_pca(df):
     st.header(
         "PCA - Principal Component Analysis"
     )
+    st.caption('Varyansı koruyan bileşenler üretir; hedef etiketi kullanmaz.')
 
     available_columns = [
         "Age",
@@ -1092,6 +1094,7 @@ def render_pca(df):
     )
 
     st.subheader("PCA Öncesi Veri Matrisi")
+    st.caption('Varyansı koruyan bileşenler üretir; hedef etiketi kullanmaz.')
 
     st.dataframe(
         pd.DataFrame(
@@ -1280,6 +1283,7 @@ def render_pca(df):
     )
 
     st.subheader("PCA Sonrası Veri")
+    st.caption('Varyansı koruyan bileşenler üretir; hedef etiketi kullanmaz.')
 
     st.dataframe(
         transformed_df.head(20).round(4)
@@ -1311,6 +1315,7 @@ def render_pca(df):
     show_figure(fig)
 
     st.subheader("PCA Loadings")
+    st.caption('Varyansı koruyan bileşenler üretir; hedef etiketi kullanmaz.')
 
     loadings = (
         pca.components_.T
@@ -1369,6 +1374,7 @@ def render_pca(df):
 
     # Reconstruction
     st.subheader("PCA Reconstruction")
+    st.caption('Varyansı koruyan bileşenler üretir; hedef etiketi kullanmaz.')
 
     reconstructed = pca.inverse_transform(
         transformed
@@ -1429,6 +1435,7 @@ def render_math_lab():
     st.header(
         "PCA Matematik Laboratuvarı"
     )
+    st.caption('Varyansı koruyan bileşenler üretir; hedef etiketi kullanmaz.')
 
     defaults = pd.DataFrame({
         "X1": [1.0, 2.0, 3.0, 4.0, 5.0],
@@ -1815,6 +1822,7 @@ def render_math_lab():
     st.subheader(
         "Adım 14 - PCA Görselleştirme"
     )
+    st.caption('Varyansı koruyan bileşenler üretir; hedef etiketi kullanmaz.')
 
     fig, ax = plt.subplots(figsize=(9, 7))
 
@@ -2208,6 +2216,11 @@ def render(df):
     st.title(
         "Hafta 07 - Feature Engineering ve PCA"
     )
+
+    st.markdown('**Amaç:** Yeni özellik üretmek, özellik seçmek ve boyut azaltmak.\n\n**Neden gerekli?** Ham sütunlar her zaman en yararlı temsili sunmaz; gereksiz boyutlar öğrenmeyi zorlaştırabilir.\n\n**Titanic uygulaması:** Eğitim kümesinde Feature Engineering, RFE, model tabanlı seçim ve PCA karşılaştırılır.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Akademik nihai modeller FamilySize, IsAlone, Title ve HasCabin kullanır; RFE ve PCA tercih edilmemiştir. Ders örneklerindeki ek özellikler nihai pipeline ile aynı değildir.')
+    st.caption('Akademik nihai modeller FamilySize, IsAlone, Title ve HasCabin kullanır; RFE ve PCA tercih edilmemiştir. Ders örneklerindeki ek özellikler nihai pipeline ile aynı değildir.')
 
     train_df, test_df = split_data(df)
 

@@ -1308,6 +1308,7 @@ def get_parameter_grid(model_name):
 def render_hyperparameter_search(df):
 
     st.subheader("GridSearchCV")
+    st.caption('Aday hiperparametreleri CV ile karşılaştırır; bağımsız test kullanılmaz.')
 
     st.info(
         "En iyi hiperparametre F1 Score "
@@ -1634,6 +1635,11 @@ def render(df):
     st.title(
         "Hafta 10 — Model Eğitimi"
     )
+
+    st.markdown('**Amaç:** Hayatta kalma sınıflandırıcılarını eğitmek ve karşılaştırmak.\n\n**Neden gerekli?** Tek bir algoritmanın her veri setinde en iyi olacağı varsayılamaz.\n\n**Titanic uygulaması:** Eğitim kümesinde 5-fold stratified CV ile algoritma, ön işleme ve hiperparametre deneyleri yapılır.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('F1 temel seçim ölçütüdür. Bu dersin sonuçları bağımsız test başarısı değildir; ortak nihai joblib modelleri Akademik Performans Deneyleri ekranından kaydedilir.')
+    st.caption('F1 temel seçim ölçütüdür. Bu dersin sonuçları bağımsız test başarısı değildir; ortak nihai joblib modelleri Akademik Performans Deneyleri ekranından kaydedilir.')
 
     with st.expander(
         "Bu haftanın amacı ve yöntem seçimleri"

@@ -277,6 +277,7 @@ def render_univariate_graphs(df):
     )
 
     st.subheader("Histogram ve KDE")
+    st.caption('Sayısal değerlerin aralıklara göre frekansını gösterir.')
 
     fig, ax = plt.subplots(figsize=(10, 4))
 
@@ -297,6 +298,7 @@ def render_univariate_graphs(df):
     show_figure(fig)
 
     st.subheader("Box Plot ve Violin Plot")
+    st.caption('Medyan, çeyrekler ve olası uç değerleri gösterir.')
 
     c1, c2 = st.columns(2)
 
@@ -951,6 +953,11 @@ def render(df):
     st.title(
         "Hafta 05 - EDA ve Görselleştirme"
     )
+
+    st.markdown('**Amaç:** Grafiklerle dağılımları ve ilişkileri keşfetmek.\n\n**Neden gerekli?** Özet istatistikler tek başına çarpıklığı, uç değerleri ve grup farklarını göstermeyebilir.\n\n**Titanic uygulaması:** Eğitim kümesi üzerinde histogram, kutu grafiği ve çok değişkenli analiz yapılır.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Grafikler özellik üretimi ve yöntem seçimi için fikir verir; tek başına model başarısı veya nedensellik göstermez.')
+    st.caption('Grafikler özellik üretimi ve yöntem seçimi için fikir verir; tek başına model başarısı veya nedensellik göstermez.')
 
     train_df, test_df = split_data(df)
 

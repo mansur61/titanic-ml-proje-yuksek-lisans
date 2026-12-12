@@ -385,6 +385,11 @@ def render(df):
 
     st.title("Hafta 04 - Veri Dönüşümleri")
 
+    st.markdown('**Amaç:** Ölçekleme ve dağılım dönüşümlerini karşılaştırmak.\n\n**Neden gerekli?** Age ve Fare farklı ölçeklerdedir; mesafe ve gradyan temelli yöntemler bundan etkilenebilir. Çarpıklık dönüşümü ise ayrı bir işlemdir.\n\n**Titanic uygulaması:** %80 eğitim / %20 bağımsız test ayrılır; imputer ve dönüşüm parametreleri yalnızca eğitimden öğrenilir.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Akademik LR, SVM ve KNN için StandardScaler kullanılır; ağaçlarda ölçekleme ve nihai modellerde log/Box-Cox tercih edilmez.')
+    st.caption('Akademik LR, SVM ve KNN için StandardScaler kullanılır; ağaçlarda ölçekleme ve nihai modellerde log/Box-Cox tercih edilmez.')
+
     st.write("""
     Sayısal değişkenlerin ölçeğini ve
     dağılımını değiştirerek yöntemleri
@@ -702,6 +707,7 @@ def render(df):
     with tabs[2]:
 
         st.header("Binning / Discretization")
+        st.caption('Sürekli değerleri aralıklara ayırır; ayrıntı kaybı olabilir.')
 
         train, test = prepare_column(
             train_df,
@@ -910,6 +916,7 @@ def render(df):
             )
 
         st.subheader("İlk Gözlem İçin Robust Scaling")
+        st.caption('Ölçekleme değerlerin birimini değiştirir; sınıf etiketi üretmez.')
 
         if iqr != 0:
 

@@ -228,6 +228,11 @@ def render(df):
 
     st.title("Hafta 03 - Veri Ön İşleme")
 
+    st.markdown('**Amaç:** Eksik, tekrarlı, aykırı ve kategorik verileri yönetmek.\n\n**Neden gerekli?** Modellerin sayısal ve tutarlı girdilere ihtiyacı vardır; eksik bilgiyi bilinçsizce silmek bilgi kaybettirebilir.\n\n**Titanic uygulaması:** Ham train.csv üzerinde yöntemlerin etkisi kopyalarla gösterilir; model eğitilmez.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Akademik modellerde medyan, mod, One-Hot ve HasCabin kullanılır; Fare aykırı değerleri korunur.')
+    st.caption('Akademik modellerde medyan, mod, One-Hot ve HasCabin kullanılır; Fare aykırı değerleri korunur.')
+
     st.write("""
     Eksik değerleri, tekrarlanan kayıtları,
     aykırı değerleri ve kategorik değişkenleri
@@ -325,6 +330,15 @@ def render(df):
     with tabs[1]:
 
         st.header("Eksik Değer Doldurma")
+        st.subheader("Eksik Veri Doldurmada Kullanılacak İstatistikler")
+        st.caption("Kaynak: ham train.csv; eksik olmayan Age ve Embarked değerleri. Bu değerler yalnızca ders gösterimidir.")
+        st.dataframe(pd.DataFrame([
+            {"İstatistik": "Age Mean", "Değer": f"{df['Age'].mean():.2f}", "Amaç": "Eksik yaşları ortalamayla doldurma"},
+            {"İstatistik": "Age Median", "Değer": f"{df['Age'].median():.2f}", "Amaç": "Uç değerlerden daha az etkilenen doldurma"},
+            {"İstatistik": "Embarked Mode", "Değer": str(df['Embarked'].mode().iloc[0]), "Amaç": "Eksik limanı en sık kategoriyle doldurma"}
+        ]), hide_index=True)
+        with st.popover("ℹ️ Eğitimde hangi değerler kullanılır?"):
+            st.write("Nihai pipeline bu tablodaki değerleri kopyalamaz; her eğitim fold'unda medyan ve modu yeniden öğrenir.")
 
         age_method = st.radio(
             "Age doldurma yöntemi",
@@ -431,11 +445,16 @@ def render(df):
 
         # Cabin alternatifleri
 
-        st.subheader("Cabin Sütunu")
+        st.subheader("Cabin Sütunu — Eksiklikten Özellik Üretme")
+        st.write("Kabin numarası bilinmese bile kabin bilgisinin mevcut olması yararlı bir gösterge olabilir. HasCabin gerçek kabin sahipliğini değil, kaydın mevcut olmasını temsil eder.")
+        with st.popover("ℹ️ Neden HasCabin?"):
+            st.write("Drop: sütunu kaldırır. Unknown: eksikleri ayrı kategori yapar. HasCabin: kayıt varsa 1, yoksa 0 üretir. Akademik nihai modellerde HasCabin kullanılır; önceki LR ablation deneyinde çıkarılması CV F1 değerini %77,32’den %76,43’e düşürmüştür. Bu, her model için kesin fayda kanıtı değildir.")
 
         cabin_method = st.radio(
             "Cabin yönetim yöntemi",
-            ["Drop", "Unknown", "HasCabin"]
+            ["Drop", "Unknown", "HasCabin"],
+            index=2,
+            help="Nihai akademik modellerde HasCabin kullanılır. Diğer seçenekler öğretici karşılaştırmadır."
         )
 
         st.write(

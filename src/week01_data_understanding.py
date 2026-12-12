@@ -19,6 +19,11 @@ def render(df):
 
     st.title("Hafta 01 - Veriyi Tanıma")
 
+    st.markdown('**Amaç:** Verinin yapısını ve hedef değişkeni tanımak.\n\n**Neden gerekli?** Model kurmadan önce hangi bilgilerin mevcut olduğunu ve sınıfların dağılımını bilmeliyiz.\n\n**Titanic uygulaması:** Ham train.csv incelenir; bu hafta model eğitilmez.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Sınıf dağılımı, sonraki değerlendirme ve örnekleme deneylerine temel oluşturur.')
+    st.caption('Sınıf dağılımı, sonraki değerlendirme ve örnekleme deneylerine temel oluşturur.')
+
     st.markdown("""
     Titanic projemiz bir denetimli öğrenme
     ve ikili sınıflandırma problemidir.
@@ -36,9 +41,12 @@ def render(df):
     col1.metric("Gözlem Sayısı", df.shape[0])
     col2.metric("Sütun Sayısı", df.shape[1])
     col3.metric(
-        "Hayatta Kalma Oranı",
-        f"%{df['Survived'].mean() * 100:.2f}"
+        "Gerçek Etiketlere Göre Hayatta Kalma Oranı",
+        f"%{df['Survived'].mean() * 100:.2f}",
+        help="Ham train.csv içindeki Survived=1 etiketlerinin oranı; model tahmini veya Accuracy değildir."
     )
+
+    st.caption(f"{int(df['Survived'].eq(1).sum())} / {int(df['Survived'].count())} etiketli yolcu hayatta kalmıştır. Bu oran model eğitimi sonucu değildir.")
 
     # 2. Ham veri seti
 

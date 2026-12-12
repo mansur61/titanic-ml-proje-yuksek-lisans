@@ -239,6 +239,7 @@ def show_figure(fig):
 def render_linear_regression_lab():
 
     st.subheader("Linear Regression Laboratuvarı")
+    st.caption('Bu bölüm Fare tahminini öğretir; Survived sınıflandırması değildir.')
 
     x = np.array([1, 2, 3, 4, 5])
     y = np.array([30, 40, 50, 60, 70])
@@ -622,6 +623,7 @@ def render_titanic_training(df):
 def render_learning_rate_comparison(df):
 
     st.subheader("Learning Rate Karşılaştırması")
+    st.caption('Her güncellemede atılan adımın büyüklüğüdür.')
 
     use_scaling = st.checkbox(
         "StandardScaler Kullan",
@@ -943,6 +945,11 @@ def render_summary():
 def render(df):
 
     st.title("Hafta 09 — Gradient Descent")
+
+    st.markdown('**Amaç:** Model parametrelerinin hata azaltarak öğrenilmesini anlamak.\n\n**Neden gerekli?** Learning rate ve batch boyutu yakınsamayı etkiler.\n\n**Titanic uygulaması:** Age, SibSp, Parch ve Pclass ile Fare tahmini yapılır; bu yardımcı regresyon deneyidir.')
+    with st.popover("ℹ️ Model eğitimine katkısı"):
+        st.write('Buradaki MSE ve R² hayatta kalma başarısı değildir; bağımsız test kullanılmaz. Nihai sınıflandırma modelleri ayrı eğitilir.')
+    st.caption('Buradaki MSE ve R² hayatta kalma başarısı değildir; bağımsız test kullanılmaz. Nihai sınıflandırma modelleri ayrı eğitilir.')
 
     st.markdown(
         "Model parametrelerinin nasıl öğrenildiğini "
