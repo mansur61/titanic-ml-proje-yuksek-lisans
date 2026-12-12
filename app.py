@@ -19,6 +19,7 @@ from src import (
     week13_prediction,
     academic_dashboard,
     project_documents,
+    external_dashboard,
 )
 
 
@@ -39,6 +40,7 @@ st.set_page_config(
 
 @st.cache_data
 def get_data():
+
     return load_data("train.csv")
 
 
@@ -93,6 +95,9 @@ weeks = {
     "Akademik Performans Deneyleri":
         academic_dashboard,
 
+    "Harici Test — Model Karşılaştırması":
+        external_dashboard,
+
     "Makale ve Sunumlar":
         project_documents,
 }
@@ -102,7 +107,9 @@ weeks = {
 # SOL MENÜ
 # ==========================================
 
-st.sidebar.title("🚢 Titanic ML Project")
+st.sidebar.title(
+    "🚢 Titanic ML Project"
+)
 
 selected = st.sidebar.radio(
     "Ders Seçiniz",
@@ -116,7 +123,8 @@ st.sidebar.caption(
 )
 
 st.sidebar.write(
-    f"Gözlem: {df.shape[0]} | Sütun: {df.shape[1]}"
+    f"Gözlem: {df.shape[0]} | "
+    f"Sütun: {df.shape[1]}"
 )
 
 

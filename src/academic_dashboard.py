@@ -2,6 +2,7 @@
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+from .external_models import MODELS, SPECS, train_once
 
 OUT = Path(__file__).resolve().parent.parent / 'outputs' / 'academic'
 FILES = {'Deney sonuçları':'experiment_results.csv', 'Fold sonuçları':'fold_results.csv', 'Hyperparameter Tuning':'tuning_results.csv', 'Threshold':'threshold_results.csv', 'Kalan deneyler':'remaining_results.csv', 'Kalan fold sonuçları':'remaining_folds.csv', 'Gradient Descent Loss':'gd_loss.csv', 'Nihai test':'final_test_results.csv', 'McNemar':'mcnemar.csv', 'FamilySize — tüm modeller':'family_ablation.csv', 'FamilySize fold sonuçları':'family_ablation_folds.csv'}
@@ -18,6 +19,10 @@ def render(df):
     with st.expander('Deney isimleri ve referans modeller'):
         st.dataframe(pd.DataFrame(LABELS.items(), columns=['Orijinal isim','Açıklama']), hide_index=True)
         st.write('Baseline LR: 7 ham özellik. All features LR: aynı 7 özellik + FamilySize, IsAlone, Title, HasCabin. Referanslar bazı deneylerde yeniden eğitilir.')
+    left, right = st.columns([9, 1])
+    left.subheader('Akademik deneyleri çalıştır')
+    with right.popover('ℹ️'):
+        st.write('Deneyler 712 eğitim yolcusunda CV ile model eğitir. Tuning seçilirse parametre araması yapılır. Skorlar kaydedilir, nihai joblib dosyaları oluşturulmaz.')
     group = st.selectbox('Yeniden çalıştırılacak grup', ['İlk 28 deney','Tuning ve Threshold','Kalan 16 deney','FamilySize — 10 konfigürasyon','Tüm CV deneyleri'])
     if st.button('Seçilen deney grubunu çalıştır'):
         OUT.mkdir(parents=True, exist_ok=True)
@@ -40,6 +45,24 @@ def render(df):
             st.success('Seçilen CV deneyleri tamamlandı. Kayıtlı bağımsız test sonuçları değiştirilmedi.')
         except Exception as exc:
             st.exception(exc)
+    st.divider()
+    left, right = st.columns([9, 1])
+    left.subheader('Nihai 5 Modeli Eğit ve Kaydet')
+    with right.popover('ℹ️'):
+        st.write('Önceden belirlenen sabit hiperparametrelerle 712 yolcu üzerinde fit yapılır. Tuning tekrarlanmaz. 179 bağımsız test yolcusu ve test.csv eğitim dışındadır. Hafta 13 ve Harici Test aynı Pipeline dosyalarını kullanır. Hafta 13 öğretici tuning işlemi bu dosyaların üzerine yazmaz.')
+    existing = any((MODELS / f'{n}.joblib').exists() for n in SPECS)
+    confirmed = not existing or st.checkbox('Mevcut nihai modellerin üzerine yazılmasını onaylıyorum')
+    if st.button('Nihai 5 Modeli Eğit ve Kaydet', disabled=not confirmed):
+        try:
+            with st.spinner('Modeller eğitiliyor...'):
+                train_once(df)
+            st.session_state.pop('external_result', None)
+            st.session_state.pop('external_signature', None)
+            st.success('Beş model eğitildi ve kaydedildi.')
+        except Exception as exc:
+            st.exception(exc)
+    st.dataframe(pd.DataFrame([{'Model': n, 'Durum': 'Kayıtlı' if (MODELS / f'{n}.joblib').is_file() else 'Eksik'} for n in SPECS]), hide_index=True)
+    st.divider()
     section = st.radio('Deney bölümü', list(FILES), horizontal=True)
     path = OUT / FILES[section]
     if not path.exists():
