@@ -1688,6 +1688,7 @@ def render(df):
     st.title(
         "Hafta 06 - Korelasyon ve Kovaryans Analizi"
     )
+    st.caption('Ders akışındaki yeri: İlişki ölçüleri aday özellikleri anlamaya yardım eder; nihai seçim doğrulama deneylerine bağlıdır.')
 
     st.markdown('**Amaç:** Değişkenlerin birlikte değişimini ve ilişkilerini ölçmek.\n\n**Neden gerekli?** Tekrarlayan bilgi ve hedefle ilişkili özellikler hakkında fikir edinmek gerekir.\n\n**Titanic uygulaması:** Eğitim kümesinde Pearson, Spearman, Kendall, kovaryans ve kategorik ilişki ölçüleri incelenir.')
     with st.popover("ℹ️ Model eğitimine katkısı"):

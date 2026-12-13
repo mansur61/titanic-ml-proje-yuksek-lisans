@@ -18,6 +18,7 @@ def get_class_distribution(df):
 def render(df):
 
     st.title("Hafta 01 - Veriyi Tanıma")
+    st.caption('Ders akışındaki yeri: Bu hafta veri tanıma yapılır; model eğitimi Hafta 10’da başlayacak.')
 
     st.markdown('**Amaç:** Verinin yapısını ve hedef değişkeni tanımak.\n\n**Neden gerekli?** Model kurmadan önce hangi bilgilerin mevcut olduğunu ve sınıfların dağılımını bilmeliyiz.\n\n**Titanic uygulaması:** Ham train.csv incelenir; bu hafta model eğitilmez.')
     with st.popover("ℹ️ Model eğitimine katkısı"):

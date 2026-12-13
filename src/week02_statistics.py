@@ -101,6 +101,7 @@ def calculate_variance_steps(series):
 def render(df):
 
     st.title("Hafta 02 - Tanımlayıcı İstatistik")
+    st.caption('Ders akışındaki yeri: Bu istatistikler sonraki veri hazırlama yöntemlerini anlamaya temel oluşturur.')
 
     st.markdown('**Amaç:** Merkezi eğilim, yayılım ve konum ölçülerini öğrenmek.\n\n**Neden gerekli?** Eksik veri doldurma, aykırı değer tespiti ve ölçekleme için dağılımı anlamak gerekir.\n\n**Titanic uygulaması:** Seçilen sütunun eksik olmayan değerleri üzerinden istatistik hesaplanır; ham train.csv kullanılır.')
     with st.popover("ℹ️ Model eğitimine katkısı"):

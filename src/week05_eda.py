@@ -369,7 +369,7 @@ def render_univariate_graphs(df):
     st.subheader("IQR Aykırı Değer Analizi")
     st.write('Q1 ve Q3 arasındaki fark IQR değeridir. Q1 − 1,5 × IQR ve Q3 + 1,5 × IQR sınırları dışındaki gözlemleri işaretliyoruz.')
     with st.popover("ℹ️ Açıklama — IQR Aykırı Değer Analizi"):
-        st.write('Yüksek bilet ücreti gerçek olabilir. Akademik nihai modelde Fare değerlerini bu sınırlarla kesmedik.')
+        st.write('Yüksek bilet ücreti gerçek olabilir. Fare değerlerini kesmenin faydası sonraki kontrollü deneylerde ölçülecek.')
 
     c1, c2, c3 = st.columns(3)
 
@@ -778,7 +778,7 @@ def render_transform_comparison(df):
     st.header("Dağılım Dönüşümü Karşılaştırması")
     st.write('Log1p = ln(1+x). Büyük pozitif değerleri sıkıştırarak sağa çarpıklığı azaltabilir.')
     with st.popover("ℹ️ Açıklama — Dağılım Dönüşümü Karşılaştırması"):
-        st.write('Dağılımın düzelmesi performans artışını garanti etmez. Akademik nihai modellerde bu dönüşüm tercih edilmedi.')
+        st.write('Dağılımın düzelmesi performans artışını garanti etmez. Bu dönüşümün model başarısına katkısı sonraki deneylerde ölçülecek.')
 
     column = st.selectbox(
         "Değişken",
@@ -1020,6 +1020,7 @@ def render(df):
     st.title(
         "Hafta 05 - Keşifsel Veri Analizi (EDA)"
     )
+    st.caption('Ders akışındaki yeri: Grafikler veri hakkında ipucu verir; tek başına model seçimi sağlamaz.')
 
     st.markdown("""
     **EDA: Exploratory Data Analysis (Keşifsel Veri Analizi)**

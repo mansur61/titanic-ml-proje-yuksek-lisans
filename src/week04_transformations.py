@@ -384,11 +384,12 @@ def apply_binning(train, test, method, bins=4):
 def render(df):
 
     st.title("Hafta 04 - Veri Dönüşümleri")
+    st.caption('Ders akışındaki yeri: Dönüşüm ve ölçekleme adaylarını öğreniyoruz; nihai tercih performans deneylerine bağlıdır.')
 
     st.markdown('**Amaç:** Ölçekleme ve dağılım dönüşümlerini karşılaştırmak.\n\n**Neden gerekli?** Age ve Fare farklı ölçeklerdedir; mesafe ve gradyan temelli yöntemler bundan etkilenebilir. Çarpıklık dönüşümü ise ayrı bir işlemdir.\n\n**Titanic uygulaması:** %80 eğitim / %20 bağımsız test ayrılır; imputer ve dönüşüm parametreleri yalnızca eğitimden öğrenilir.')
     with st.popover("ℹ️ Model eğitimine katkısı"):
-        st.write('Akademik LR, SVM ve KNN için StandardScaler kullanılır; ağaçlarda ölçekleme ve nihai modellerde log/Box-Cox tercih edilmez.')
-    st.caption('Akademik LR, SVM ve KNN için StandardScaler kullanılır; ağaçlarda ölçekleme ve nihai modellerde log/Box-Cox tercih edilmez.')
+        st.write('StandardScaler, LR, SVM ve KNN gibi modellerde yararlı olabilir; ağaçlarda genellikle gerekli değildir. Log ve Box-Cox dahil yöntemlerin katkısını sonraki deneylerde ölçeceğiz.')
+    st.caption('StandardScaler, LR, SVM ve KNN gibi modellerde yararlı olabilir; ağaçlarda genellikle gerekli değildir. Log ve Box-Cox dahil yöntemlerin katkısını sonraki deneylerde ölçeceğiz.')
 
     st.write("""
     Sayısal değişkenlerin ölçeğini ve

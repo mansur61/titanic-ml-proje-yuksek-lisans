@@ -1,6 +1,6 @@
 
 """
-HAFTA 13 — NİHAİ MODEL, TAHMİN VE MODEL KAYDETME
+HAFTA 13 — MODEL SEÇİMİ, TAHMİN VE MODEL KAYDETME
 
 AMAÇ:
 Önceki haftalarda öğrendiğimiz makine öğrenmesi
@@ -2562,7 +2562,6 @@ def render_summary():
     10. Bağımsız test değerlendirmesi.
     11. Akademik rapor.
     12. Ortak PowerPoint sunumu.
-    13. Sınav hazırlığı.
 
     Her deney için neyi neden yaptığımız,
     hangi metriğin ne kadar değiştiği ve
@@ -2578,8 +2577,9 @@ def render_summary():
 def render(df):
 
     st.title(
-        "Hafta 13 — Nihai Model ve Tahmin"
+        "Hafta 13 — Eğitim Amaçlı Model ve Tahmin"
     )
+    st.caption('Ders akışındaki yeri: Bu hafta eğitim amaçlı model seçimi, kaydetme ve tahmin yapılır. Nihai akademik model ayrı deneylerle belirlenecek.')
 
     with st.expander(
         "Bu haftanın amacı ve yöntem seçimleri"

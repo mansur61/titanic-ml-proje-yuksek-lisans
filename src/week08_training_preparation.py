@@ -759,11 +759,12 @@ def render(df):
     st.title(
         "Hafta 08 - Eğitim Hazırlığı"
     )
+    st.caption('Ders akışındaki yeri: Eğitim ve doğrulama düzenini kuruyoruz; bağımsız test nihai değerlendirmeye ayrılır.')
 
     st.markdown('**Amaç:** Güvenilir eğitim ve doğrulama düzeni kurmak.\n\n**Neden gerekli?** Test verisini eğitimde kullanmak veri sızıntısına ve yanıltıcı performansa neden olur.\n\n**Titanic uygulaması:** Stratified Split, Cross Validation, pipeline ve örnekleme yöntemleri incelenir.')
     with st.popover("ℹ️ Model eğitimine katkısı"):
-        st.write('Akademik deneylerde %80/%20 stratified ayrım ve 5-fold CV kullanılır; nihai modellerde yeniden örnekleme tercih edilmez.')
-    st.caption('Akademik deneylerde %80/%20 stratified ayrım ve 5-fold CV kullanılır; nihai modellerde yeniden örnekleme tercih edilmez.')
+        st.write('Bu ders %80/%20 stratified ayrım ve 5-fold CV yaklaşımını öğretir. Yeniden örneklemenin faydası doğrulama deneyleriyle değerlendirilecek.')
+    st.caption('Bu ders %80/%20 stratified ayrım ve 5-fold CV yaklaşımını öğretir. Yeniden örneklemenin faydası doğrulama deneyleriyle değerlendirilecek.')
 
     st.markdown("""
     Bu hafta Titanic veri setini güvenli

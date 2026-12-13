@@ -2216,11 +2216,12 @@ def render(df):
     st.title(
         "Hafta 07 - Feature Engineering ve PCA"
     )
+    st.caption('Ders akışındaki yeri: Özellik üretme, seçme ve çıkarma yöntemleri öğrenilir; hangilerinin yararlı olduğu daha sonra ölçülecek.')
 
     st.markdown('**Amaç:** Yeni özellik üretmek, özellik seçmek ve boyut azaltmak.\n\n**Neden gerekli?** Ham sütunlar her zaman en yararlı temsili sunmaz; gereksiz boyutlar öğrenmeyi zorlaştırabilir.\n\n**Titanic uygulaması:** Eğitim kümesinde Feature Engineering, RFE, model tabanlı seçim ve PCA karşılaştırılır.')
     with st.popover("ℹ️ Model eğitimine katkısı"):
-        st.write('Akademik nihai modeller FamilySize, IsAlone, Title ve HasCabin kullanır; RFE ve PCA tercih edilmemiştir. Ders örneklerindeki ek özellikler nihai pipeline ile aynı değildir.')
-    st.caption('Akademik nihai modeller FamilySize, IsAlone, Title ve HasCabin kullanır; RFE ve PCA tercih edilmemiştir. Ders örneklerindeki ek özellikler nihai pipeline ile aynı değildir.')
+        st.write('FamilySize, IsAlone, Title ve HasCabin aday özelliklerdir. RFE ve PCA dahil yöntemlerin katkısı sonraki doğrulama deneylerinde ölçülecek.')
+    st.caption('FamilySize, IsAlone, Title ve HasCabin aday özelliklerdir. RFE ve PCA dahil yöntemlerin katkısı sonraki doğrulama deneylerinde ölçülecek.')
 
     train_df, test_df = split_data(df)
 

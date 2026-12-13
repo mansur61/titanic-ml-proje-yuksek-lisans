@@ -236,91 +236,47 @@ def show_figure(fig):
     plt.close(fig)
 
 
-def render_linear_regression_lab():
-
-    st.subheader("Linear Regression Laboratuvarı")
-    st.caption('Bu bölüm Fare tahminini öğretir; Survived sınıflandırması değildir.')
-
-    x = np.array([1, 2, 3, 4, 5])
-    y = np.array([30, 40, 50, 60, 70])
-
-    weight = st.slider(
-        "Weight",
-        min_value=0.0,
-        max_value=20.0,
-        value=5.0,
-        step=0.5
-    )
-
-    bias = st.slider(
-        "Bias",
-        min_value=0.0,
-        max_value=40.0,
-        value=10.0,
-        step=0.5
-    )
-
+def render_linear_regression_lab(df):
+    st.subheader("Linear Regression Laboratuvarı — Age ve Fare")
+    st.caption("Gerçek Titanic eğitim verisinden yaşı ve bilet ücreti bilinen yolcuları kullanıyoruz. Bağımsız test verisi kullanılmaz.")
+    train, _ = split_data(df)
+    data = train[["PassengerId", "Age", "Fare"]].dropna().sort_values("Age")
+    if data.empty:
+        st.warning("Yaşı ve ücreti bilinen yolcu bulunamadı.")
+        return
+    x = data["Age"].to_numpy(dtype=float)
+    y = data["Fare"].to_numpy(dtype=float)
+    st.latex(r"\widehat{Fare}=w\times Age+b")
+    st.write(f"{len(data)} gerçek eğitim yolcusu üzerinden yalnızca yaş ile bilet ücreti tahminini inceliyoruz. Yaş tek başına yeterli olmayabilir; sınıf ve aile bilgileri sonraki deneyde kullanılır.")
+    weight = st.slider("Weight — Yaş başına ücret değişimi", -5.0, 5.0, 0.5, 0.05)
+    bias = st.slider("Bias — Yaş sıfırken tahmin edilen ücret", -100.0, 150.0, 15.0, 1.0)
     predictions = weight * x + bias
-
     errors = predictions - y
-
     sse = np.sum(errors ** 2)
     mse = np.mean(errors ** 2)
     rmse = np.sqrt(mse)
     mae = np.mean(np.abs(errors))
-
     c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric("SSE", f"{sse:.2f}")
-    c2.metric("MSE", f"{mse:.2f}")
-    c3.metric("RMSE", f"{rmse:.2f}")
-    c4.metric("MAE", f"{mae:.2f}")
-
+    c1.metric("SSE", f"{sse:.2f}", help="Karesel hataların toplamı; gözlem sayısına bağlıdır.")
+    c2.metric("MSE", f"{mse:.2f}", help="Karesel hataların ortalaması; büyük hataları daha fazla cezalandırır.")
+    c3.metric("RMSE", f"{rmse:.2f}", help="MSE'nin karekökü; Fare ile aynı birimdedir.")
+    c4.metric("MAE", f"{mae:.2f}", help="Mutlak hataların ortalaması; Fare ile aynı birimdedir.")
+    st.markdown(f"**Bu değerlerden ne anlamalıyız?** Tahminler gerçek ücretlerden ortalama mutlak {mae:.2f} Fare birimi sapıyor (MAE). RMSE {rmse:.2f}; büyük hatalara daha duyarlıdır. SSE {sse:.2f}, MSE ise SSE / {len(data)} = {mse:.2f}. Aynı veri üzerinde daha düşük değerler daha iyi uyumu gösterir.")
     fig, ax = plt.subplots(figsize=(9, 5))
-
-    ax.scatter(
-        x,
-        y,
-        label="Gerçek değer",
-        s=80
-    )
-
-    ax.plot(
-        x,
-        predictions,
-        label="Model tahmini"
-    )
-
-    for xi, yi, pred in zip(
-        x, y, predictions
-    ):
-
-        ax.plot(
-            [xi, xi],
-            [yi, pred],
-            linestyle="--",
-            color="red"
-        )
-
-    ax.set_xlabel("Çalışma Saati")
-    ax.set_ylabel("Sınav Puanı")
+    ax.scatter(x, y, label="Gerçek yolcu ücreti", alpha=0.45, s=22)
+    ax.plot(x, predictions, label="Tahmin edilen Fare", color="orange")
+    # Görsel karmaşayı önlemek için yalnızca 12 yolcunun hatasını çiz.
+    indices = np.linspace(0, len(x)-1, min(12, len(x)), dtype=int)
+    for j, i in enumerate(indices):
+        ax.plot([x[i], x[i]], [y[i], predictions[i]], "r--", alpha=0.7, label="Tahmin hatası (örnekler)" if j == 0 else None)
+    ax.set_xlabel("Age — Yolcunun yaşı (yıl)")
+    ax.set_ylabel("Fare — Bilet ücreti")
     ax.legend()
     ax.grid(alpha=0.2)
-
     show_figure(fig)
     st.markdown("**Grafik nasıl yorumlanır?**")
-    st.info(f"X çalışma saati, Y sınav puanıdır. Noktalar gerçek puanları, çizgi tahminleri, kırmızı kesikler hataları gösterir. Çizgi noktalara yaklaştıkça hata azalır. Şu anda MAE {mae:.2f} puan, MSE {mse:.2f}; weight eğimi, bias başlangıç seviyesini değiştirir. Bu temsili deneydir.")
-
-    st.dataframe(
-        pd.DataFrame({
-            "X": x,
-            "Gerçek": y,
-            "Tahmin": predictions,
-            "Hata": errors,
-            "Karesel Hata": errors ** 2
-        }),
-        use_container_width=True
-    )
+    st.info(f"Her nokta gerçek bir Titanic yolcusudur. Turuncu çizgi seçtiğin weight ve bias ile tahmin edilen ücreti gösterir. Kırmızı kesikler örnek yolcuların hatalarıdır. Çizginin üstündeki noktalar eksik, altındakiler fazla tahmin edilmiştir. Şu anda {int((errors < 0).sum())} yolcunun ücreti eksik, {int((errors > 0).sum())} yolcunun ücreti fazla tahmin ediliyor. Weight değişince eğim, bias değişince çizginin yüksekliği değişir. Bu laboratuvarda parametreleri elle seçiyoruz; otomatik eğitim sonraki bölümdedir. Düşük eğitim hatası bağımsız test başarısını kanıtlamaz.")
+    st.dataframe(pd.DataFrame({"PassengerId": data["PassengerId"].to_numpy(), "Age": x, "Gerçek Fare": y, "Tahmin Fare": predictions, "Hata (Tahmin - Gerçek)": errors, "Karesel Hata": errors ** 2}).round(2), use_container_width=True, hide_index=True)
 
 
 def render_gradient_lab():
@@ -450,6 +406,20 @@ def render_titanic_training(df):
         "Survived sınıflandırma modelinden bağımsızdır."
     )
 
+    st.markdown("""
+    **Neden bu modeli eğitiyoruz?**
+
+    Amaç Fare tahmininden çok modelin nasıl öğrendiğini anlamaktır.
+
+    - **Weight ve Bias:** Tahmin hatasının gradyanı hesaplanır; katsayılar ve sabit terim, gradyanın ters yönünde güncellenir.
+    - **Learning Rate:** Güncelleme adımının büyüklüğüdür. Küçük değer öğrenmeyi yavaşlatabilir, büyük değer hatanın artmasına yol açabilir.
+    - **Batch / SGD / Mini-Batch:** Sırasıyla tüm veri, tek örnek veya küçük örnek gruplarıyla bir parametre güncellemesi yapılır.
+    - **StandardScaler:** Özellikleri benzer ölçeklere getirerek gradyan inişinin daha dengeli ilerlemesine yardımcı olur.
+    - **Loss:** Bu deneyde MSE kullanılır. Parametreler MSE'yi azaltacak yönde güncellenir; her adımda azalma garanti değildir.
+
+    **Sonraki derslerle bağlantısı:** Fare modeli ve öğrenilen katsayılar tekrar kullanılmaz. Optimizasyon bilgisi sınıflandırma deneylerine aktarılır; ağaç tabanlı modeller ise bu gradyan inişini kullanmaz.
+    """)
+
     use_scaling = st.checkbox(
         "StandardScaler Kullan",
         value=True
@@ -481,6 +451,8 @@ def render_titanic_training(df):
         200,
         step=10
     )
+
+    st.caption("Epoch: Eğitim verisinin tamamının bir kez işlenmesidir. Örneğin 100 epoch, tüm verinin 100 kez işlenmesi demektir (erken durma veya ıraksama yoksa). Iteration ise tek parametre güncellemesidir.")
 
     if method == "Batch Gradient Descent":
 
@@ -963,6 +935,7 @@ def render_summary():
 def render(df):
 
     st.title("Hafta 09 — Gradient Descent")
+    st.caption('Ders akışındaki yeri: Fare regresyonu yardımcı deneydir; eğitilen model değil optimizasyon bilgisi sonraki haftalara aktarılır.')
 
     st.markdown('**Amaç:** Model parametrelerinin hata azaltarak öğrenilmesini anlamak.\n\n**Neden gerekli?** Learning rate ve batch boyutu yakınsamayı etkiler.\n\n**Titanic uygulaması:** Age, SibSp, Parch ve Pclass ile Fare tahmini yapılır; bu yardımcı regresyon deneyidir.')
     with st.popover("ℹ️ Model eğitimine katkısı"):
@@ -989,7 +962,7 @@ def render(df):
     )
 
     # Seçili ders için kalıcı öğretim notu (model eğitiminden bağımsız).
-    ders_notlari = {'Linear Regression': ('Doğrusal regresyon, sayısal bir hedefi ağırlık ve bias ile tahmin eder. Sürekli değer tahmininde kullanılır.', 'Temsili çalışma saati–puan örneği ve Fare regresyonu öğretim içindir. Survived ikili hedef olduğundan nihai sınıflandırıcı olarak seçmedik.', 'Tahmin çizgisi gerçek noktalara yaklaştıkça hata azalır; düşük eğitim MSE tek başına genelleme kanıtı değildir.'), 'Gradient Descent Laboratuvarı': ('Gradient Descent (gradyan inişi), kayıp fonksiyonunun türevini kullanarak parametreleri günceller.', 'Basit L(w)=(w−3)² örneğiyle optimizasyonu öğreniyoruz. Nihai Random Forest ağaç bölmeleriyle öğrenir, bu gradyan inişini kullanmaz.', 'w=3 minimumdur; adımların yaklaşması yakınsama, uzaklaşması ıraksamadır.'), 'Titanic Model Eğitimi': ('Batch, SGD ve Mini-Batch yöntemleri bir güncellemede kullanılan örnek sayısına göre ayrılır.', 'Age, SibSp, Parch ve Pclass ile Fare tahmin ediyoruz. Bu yardımcı deney nihai Survived modelini seçmez.', 'MSE, MAE ve R² eğitim uyumunu; epoch ve iteration farklı güncelleme bütçelerini gösterir.'), 'Learning Rate Karşılaştırması': ('Learning rate (öğrenme hızı), gradyan yönündeki adım büyüklüğüdür.', 'Farklı hızları aynı Fare problemi üzerinde deniyoruz. Nihai Random Forest için bu hiperparametre yoktur.', 'Çok küçük hız yavaş ilerleyebilir; çok büyük hız salınım veya ıraksama yaratabilir. Sonlu ve düşük loss ile istikrarı birlikte incele.'), 'StandardScaler Etkisi': ('StandardScaler, özellikleri eğitim ortalaması ve standart sapmasıyla ölçekler.', 'Fare regresyonunda optimizasyonu karşılaştırıyoruz. Akademik LR, SVM ve KNN modellerinde standardizasyon kullanıldı; seçilen Random Forest için kullanılmadı çünkü ağaç bölmeleri ölçekten genellikle etkilenmez.', 'Aynı hedef ve eğitim koşullarında loss eğrilerini karşılaştır; ölçekleme her modelde başarı artışı garantilemez.'), 'Scikit-learn Karşılaştırması': ('Scikit-learn LinearRegression, en küçük kareler çözümüyle referans oluşturur.', 'Kendi NumPy Gradient Descent uygulamamızı doğrulamak için kullanıyoruz; sklearn LinearRegression gradyan inişiyle eğitilmek zorunda değildir. Nihai sınıflandırıcı değildir.', 'MSE ve R² farkı optimizasyonun referans çözüme ne kadar yaklaştığını gösterir.'), 'Hafta Özeti': ('Optimizasyon yöntemlerinin toplu değerlendirmesi.', 'Fare deneyi öğretim amaçlıdır; akademik sınıflandırma deneyleri ayrıdır.', 'Düşük loss, istikrar ve güncelleme maliyetini birlikte değerlendir.')}
+    ders_notlari = {'Linear Regression': ('Doğrusal regresyon, sayısal bir hedefi ağırlık ve bias ile tahmin eder. Sürekli değer tahmininde kullanılır.', 'Gerçek Titanic Age ve Fare değerleriyle regresyonu öğreniyoruz; Survived ikili sınıflandırma hedefidir.', 'Tahmin çizgisi gerçek noktalara yaklaştıkça hata azalır; düşük eğitim MSE tek başına genelleme kanıtı değildir.'), 'Gradient Descent Laboratuvarı': ('Gradient Descent (gradyan inişi), kayıp fonksiyonunun türevini kullanarak parametreleri günceller.', 'Basit L(w)=(w−3)² örneğiyle optimizasyonu öğreniyoruz; ağaç modelleri bu yöntemi kullanmaz.', 'w=3 minimumdur; adımların yaklaşması yakınsama, uzaklaşması ıraksamadır.'), 'Titanic Model Eğitimi': ('Batch, SGD ve Mini-Batch yöntemleri bir güncellemede kullanılan örnek sayısına göre ayrılır.', 'Age, SibSp, Parch ve Pclass ile Fare tahmin ediyoruz; bu yardımcı model sonraki sınıflandırmada kullanılmaz.', 'MSE, MAE ve R² eğitim uyumunu; epoch ve iteration farklı güncelleme bütçelerini gösterir.'), 'Learning Rate Karşılaştırması': ('Learning rate (öğrenme hızı), gradyan yönündeki adım büyüklüğüdür.', 'Farklı hızları aynı Fare problemi üzerinde deniyoruz; uygun hız deneyle belirlenir.', 'Çok küçük hız yavaş ilerleyebilir; çok büyük hız salınım veya ıraksama yaratabilir. Sonlu ve düşük loss ile istikrarı birlikte incele.'), 'StandardScaler Etkisi': ('StandardScaler, özellikleri eğitim ortalaması ve standart sapmasıyla ölçekler.', 'Fare regresyonunda ölçeklemenin optimizasyona etkisini inceliyoruz; sınıflandırmadaki katkısı sonraki deneylerde ölçülecek.', 'Aynı hedef ve eğitim koşullarında loss eğrilerini karşılaştır; ölçekleme her modelde başarı artışı garantilemez.'), 'Scikit-learn Karşılaştırması': ('Scikit-learn LinearRegression, en küçük kareler çözümüyle referans oluşturur.', 'NumPy uygulamamızı sklearn LinearRegression ile karşılaştırıyoruz; sklearn doğrudan en küçük kareler çözümünü kullanabilir.', 'MSE ve R² farkı optimizasyonun referans çözüme ne kadar yaklaştığını gösterir.'), 'Hafta Özeti': ('Optimizasyon yöntemlerinin toplu değerlendirmesi.', 'Fare deneyi öğretim amaçlıdır; sınıflandırma deneyleri sonraki haftalarda yapılacak.', 'Düşük loss, istikrar ve güncelleme maliyetini birlikte değerlendir.')}
     tanim, proje, yorum = ders_notlari[selected]
     st.markdown(f"#### { selected } — Neden bu konu var?")
     st.markdown(f"**Nedir ve ne zaman kullanılır?** {tanim}\n\n**Titanic projesinde kullanım ve seçim gerekçesi:** {proje}\n\n**Sonuçtan ne anlamalıyız?** {yorum}")
@@ -998,7 +971,7 @@ def render(df):
 
     if selected == "Linear Regression":
 
-        render_linear_regression_lab()
+        render_linear_regression_lab(df)
 
     elif selected == "Gradient Descent Laboratuvarı":
 

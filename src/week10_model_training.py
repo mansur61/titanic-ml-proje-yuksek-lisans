@@ -681,6 +681,29 @@ def save_results(
     )
 
 
+def render_metric_guide():
+    st.markdown("**Sonuç tablosundaki sütunların anlamı**")
+    st.caption("CV = Cross Validation (Çapraz Doğrulama). Her model 5 kez farklı eğitim/doğrulama bölümleriyle eğitilir. mean = ortalama, std = standart sapma.")
+    with st.expander("Metrikler ve tablo sütunları — açıklamalar"):
+        st.table(pd.DataFrame([
+            ("Experiment", "Deney veya model adı"),
+            ("accuracy_mean", "Doğru tahmin oranının 5 fold ortalaması"),
+            ("precision_mean", "Yaşadı tahminlerinin gerçekten yaşayanlara ait olma oranının fold ortalaması"),
+            ("recall_mean", "Gerçekten yaşayanların doğru bulunma oranının fold ortalaması"),
+            ("f1_mean", "Precision ve recall harmonik ortalamasının 5 fold ortalaması; ana seçim ölçütümüz"),
+            ("roc_auc_mean", "Yaşayanları ölenlerden ayırma/sıralama başarısının ortalaması"),
+            ("log_loss_mean", "Olasılık tahminlerinin ortalama kaybı; düşük olması tercih edilir"),
+            ("*_std", "İlgili skorun fold'lar arasındaki standart sapması; düşük değer daha az değişkenlik gösterir"),
+            ("train_f1_mean", "Fold eğitim verilerindeki F1 ortalaması"),
+            ("f1_gap", "Eğitim F1 ortalaması eksi doğrulama F1 ortalaması; büyük pozitif fark aşırı öğrenme işareti olabilir"),
+            ("fit_time_mean", "Ortalama pipeline eğitim süresi (saniye)"),
+            ("*_delta_pp", "Referans deneye göre yüzde puan farkı"),
+            ("penalty / C", "Düzenlileştirme türü / ters düzenlileştirme gücü"),
+            ("learning_rate / epochs", "Öğrenme hızı / eğitim verisini işleme tekrar sayısı")
+        ], columns=["Sütun", "Anlamı"]))
+        st.caption("Örnek (temsili): Fold F1 değerleri 0.70, 0.75, 0.80, 0.75, 0.80 ise f1_mean = 0.76. Bu, %76 accuracy demek değildir. F1 = 2 × Precision × Recall / (Precision + Recall).")
+
+
 def display_results(
     results,
     fold_results,
@@ -754,6 +777,9 @@ def display_results(
         "En başarılı deney:",
         best["Experiment"]
     )
+    render_metric_guide()
+    st.markdown("**Sonuç tablosunu nasıl okuyacağız?** `mean` beş doğrulama fold'unun aritmetik ortalaması, `std` skorların standart sapmasıdır. Örneğin 0,80 accuracy_mean, ortalama %80 doğru sınıflandırma demektir; bağımsız test sonucu değildir.")
+
 
     st.dataframe(
         summary_df.round(4),
@@ -824,6 +850,8 @@ def display_results(
 def render_model_comparison(df):
 
     st.subheader("Algoritma Karşılaştırması")
+    st.markdown('**Model kısaltmaları:** LR = Logistic Regression (Lojistik Regresyon), RF = Random Forest (Rastgele Orman), KNN = K-Nearest Neighbors (K En Yakın Komşu), SVM = Support Vector Machine (Destek Vektör Makinesi), DT = Decision Tree (Karar Ağacı), SGD = Stochastic Gradient Descent (Stokastik Gradyan İnişi). DummyClassifier çoğunluk sınıfını tahmin eden referanstır.')
+
 
     st.info(
         "Bütün modeller aynı Stratified K-Fold "
@@ -912,6 +940,8 @@ def render_preprocessing_experiments(df):
     st.subheader(
         "Veri Hazırlama Performans Deneyleri"
     )
+    st.markdown('**Baseline LR:** Referans Logistic Regression modelidir. Bu ekranda median doldurma ve One-Hot Encoding kullanılır, scaling kapalıdır. Diğer deneylerde yöntemler değiştirilerek katkıları ölçülür. Ayrı Akademik Performans Deneyleri ekranının baseline ayarları farklı olabilir.')
+
 
     st.markdown("""
     - Baseline: Median Imputation ve One-Hot Encoding
@@ -1061,6 +1091,8 @@ def render_learning_rate_experiments(df):
     st.subheader(
         "Learning Rate Performans Analizi"
     )
+    st.markdown('**Learning Rate:** Her optimizasyon adımının büyüklüğüdür. Çok küçük hız öğrenmeyi yavaşlatabilir, çok büyük hız minimumu aşabilir. Bu bölümde LR=0.01 ifadesi öğrenme hızıdır; Baseline LR ifadesindeki LR ise Logistic Regression anlamındadır.')
+
 
     st.info(
         "Bu deney Hafta 09'daki Fare tahmininden "
@@ -1092,6 +1124,8 @@ def render_learning_rate_experiments(df):
         1000,
         step=100
     )
+    st.markdown('**Epoch:** Eğitim verisinin tamamının bir kez işlenmesidir. 1000 epoch, her fold eğitim verisinin 1000 kez işlenmesi demektir. Daha çok epoch her zaman daha iyi sonuç vermez.')
+
 
     if not rates:
 
@@ -1175,12 +1209,18 @@ def render_regularization_experiments(df):
     """
 
     st.subheader("L1 ve L2 Regularization")
+    st.table(pd.DataFrame({"C": [0.01, 0.1, 1, 10, 100], "1/C (göreli güç)": [100, 10, 1, 0.1, 0.01], "Yorum": ["Çok güçlü", "Güçlü", "Varsayılan", "Zayıf", "Çok zayıf"]}))
+    st.caption("C=1 varsayılan değerdir, en iyi değer olmak zorunda değildir. 1/C ters güç ilişkisini gösterir; kayıp fonksiyonunun tam ölçeklendirmesi solver uygulamasına bağlıdır.")
+    st.markdown('**Neden?** Eğitim verisini ezberleme riskini azaltmak için Logistic Regression katsayılarını cezalandırıyoruz. L1 mutlak katsayıları cezalandırır ve bazılarını sıfırlayabilir; L2 katsayıların karelerini cezalandırır ve genellikle küçültür. C öğrenme hızı değildir. C küçüldükçe ceza güçlenir; çok güçlü ceza underfitting oluşturabilir. C büyüdükçe ceza zayıflar; overfitting riski artabilir.')
+
 
     c_values = st.multiselect(
         "C Değerleri",
         [0.01, 0.1, 1.0, 10.0, 100.0],
         default=[0.01, 0.1, 1.0, 10.0]
     )
+    st.markdown('**Deney planı:** Seçilen her C için L1 ve L2 ayrı ayrı 5-fold CV ile eğitilir. Varsayılan dört C ile 40 fit, beş C ile 50 fit yapılır. Referans L2 C=1.0 (seçilmişse). En yüksek doğrulama f1_mean tercih edilir; küçük farklar kesin üstünlük değildir. LR için uygun L1/L2 ve C kombinasyonu doğrulama sonuçlarıyla araştırılır; Random Forest bu C parametresini kullanmaz.')
+
 
     if not c_values:
 
@@ -1312,6 +1352,8 @@ def get_parameter_grid(model_name):
 def render_hyperparameter_search(df):
 
     st.subheader("GridSearchCV")
+    st.markdown('**Hiperparametre neden seçilir?** Modelin öğrenme biçimini ve karmaşıklığını ayarlayarak görülmemiş veride daha iyi genelleme hedeflenir. Weight ve Bias eğitimde öğrenilen parametrelerdir; C, ağaç derinliği ve komşu sayısı eğitim öncesi belirlenen hiperparametrelerdir. GridSearchCV tanımlanan kombinasyonları 5-fold CV ile karşılaştırır ve en yüksek ortalama F1 değerini seçer.')
+
     st.caption('Aday hiperparametreleri CV ile karşılaştırır; bağımsız test kullanılmaz.')
 
     st.info(
@@ -1454,6 +1496,8 @@ def render_hyperparameter_search(df):
     st.subheader(
         "Tüm Hiperparametre Sonuçları"
     )
+    st.markdown('**Tablo:** params = denenen ayarlar; mean_test_accuracy, mean_test_f1 ve mean_test_roc_auc = doğrulama fold ortalamaları; std_test_f1 = fold değişkenliği; rank_test_f1 = F1 sırası (1 en iyi). Buradaki test sözcüğü CV doğrulama bölümüdür, ayrılmış bağımsız test değildir.')
+
 
     st.dataframe(
         search_results,
@@ -1479,7 +1523,7 @@ def render_hyperparameter_search(df):
 def render_saved_experiments():
 
     st.subheader(
-        "Akademik Rapor — Kaydedilen Deneyler"
+        "Hafta 10 — Kaydedilen Ders Deneyleri"
     )
 
     st.info(
@@ -1509,6 +1553,7 @@ def render_saved_experiments():
     results = pd.read_csv(
         selected_file
     )
+    render_metric_guide()
 
     st.dataframe(
         results,
@@ -1643,11 +1688,14 @@ def render(df):
     st.title(
         "Hafta 10 — Model Eğitimi"
     )
+    st.caption('Ders akışındaki yeri: Bu hafta model eğitimi ve ön karşılaştırma yapılır. Metrikler Hafta 11’de detaylandırılacak.')
+    st.markdown('**CV (Cross Validation / Çapraz Doğrulama):** Eğitim kümesi 5 parçaya ayrılır. Her turda 4 parça eğitim, 1 parça doğrulama için kullanılır; her parça bir kez doğrulama olur. Stratified K-Fold, hayatta kalan ve kalmayan yolcu oranlarını yaklaşık korur. Bağımsız test kümesi bu deneylerde kullanılmaz. LR = Logistic Regression, RF = Random Forest; Learning Rate bölümündeki LR ise öğrenme hızıdır.')
+
 
     st.markdown('**Amaç:** Hayatta kalma sınıflandırıcılarını eğitmek ve karşılaştırmak.\n\n**Neden gerekli?** Tek bir algoritmanın her veri setinde en iyi olacağı varsayılamaz.\n\n**Titanic uygulaması:** Eğitim kümesinde 5-fold stratified CV ile algoritma, ön işleme ve hiperparametre deneyleri yapılır.')
     with st.popover("ℹ️ Model eğitimine katkısı"):
-        st.write('F1 temel seçim ölçütüdür. Bu dersin sonuçları bağımsız test başarısı değildir; ortak nihai joblib modelleri Akademik Performans Deneyleri ekranından kaydedilir.')
-    st.caption('F1 temel seçim ölçütüdür. Bu dersin sonuçları bağımsız test başarısı değildir; ortak nihai joblib modelleri Akademik Performans Deneyleri ekranından kaydedilir.')
+        st.write('Bu haftanın ön karşılaştırmalarında F1 kullanılır; metrikler Hafta 11’de ayrıntılı öğrenilecek. Nihai akademik seçim dersler tamamlandıktan sonra yapılacak.')
+    st.caption('Bu haftanın ön karşılaştırmalarında F1 kullanılır; metrikler Hafta 11’de ayrıntılı öğrenilecek. Nihai akademik seçim dersler tamamlandıktan sonra yapılacak.')
 
     with st.expander(
         "Bu haftanın amacı ve yöntem seçimleri"
@@ -1682,14 +1730,14 @@ def render(df):
             "Learning Rate Deneyleri",
             "Regularization Deneyleri",
             "GridSearchCV",
-            "Akademik Deney Sonuçları",
+            "Kaydedilen Ders Deneyleri",
             "Hafta Özeti"
         ],
         horizontal=True
     )
 
     # Seçili ders için kalıcı öğretim notu (model eğitiminden bağımsız).
-    ders_notlari = {'Algoritma Karşılaştırması': ('Sınıflandırıcılar farklı karar kuralları öğrenir; Dummy çoğunluk sınıfı referansıdır.', 'LR, KNN, SVM, Decision Tree ve Random Forest karşılaştırıldı. Akademik ayarlanmış RF F1 %77,55 ile LR %77,43 değerini az farkla geçti; RF seçildi, diğerleri karşılaştırma için korundu.', 'Aynı CV bölmelerindeki F1, recall ve accuracy değerlerini birlikte oku; küçük fark kesin üstünlük değildir.'), 'Veri Hazırlama Deneyleri': ('Imputation, scaling, log dönüşümü, feature engineering ve sınıf ağırlığı farklı veri sorunlarını hedefler.', 'Akademik baseline LR F1 %73,01 iken özellik mühendisliğiyle %77,32 oldu. Nihai RF median/mode, OHE ve FamilySize, IsAlone, Title, HasCabin kullanır; scaling ve log dönüşümü seçilmedi.', 'Her değişikliği referansa göre değerlendir; tek modeldeki kazanımı bütün modellere genelleme.'), 'Learning Rate Deneyleri': ('SGDClassifier öğrenme hızına duyarlıdır; hız optimizasyon adımlarını belirler.', 'Farklı hızlar eğitim kümesinde karşılaştırılır. Nihai RF SGD kullanmadığı için learning rate seçimi ona uygulanmaz.', 'En yüksek validation F1 ve istikrarlı sonuçları birlikte değerlendir.'), 'Regularization Deneyleri': ('Regularization (düzenlileştirme), aşırı karmaşıklığı cezalandırır. L1 katsayıları sıfırlayabilir, L2 küçültür.', 'Akademik baseline LR L2 F1 %73,01, düzeltilmiş L1 %72,61. LR için L2 korundu; RF karmaşıklığı derinlik ve yaprak parametreleriyle kontrol edilir.', 'C küçüldükçe LR düzenlileştirmesi güçlenir; en iyi değer CV ile seçilir.'), 'GridSearchCV': ('GridSearchCV, tanımlı hiperparametre kombinasyonlarını CV ile dener.', 'Akademik RF için 100 ağaç, max_depth=10 ve min_samples_leaf=1 seçildi. Bu dersin arama alanı ayrı olabilir.', 'En iyi validation F1 değerini oku; arama sonucu bağımsız test skoru değildir.'), 'Akademik Deney Sonuçları': ('Kaydedilen deney tabloları yöntemlerin karşılaştırılmasını ve tekrar incelenmesini sağlar.', 'Bu ekranın hafta 10 çıktıları ayrı akademik deney ekranıyla karıştırılmamalıdır.', 'Aynı veri bölmesi ve metrikle karşılaştır; eski CSV güncel çalışmayı temsil etmeyebilir.'), 'Hafta Özeti': ('Model eğitimi ve seçim ölçütlerinin özeti.', 'Akademik seçim F1 odaklıdır; RF seçildi, diğer modeller referans olarak tutuldu.', 'CV ile model seç, bağımsız testi seçimden sonra değerlendir.')}
+    ders_notlari = {'Algoritma Karşılaştırması': ('Sınıflandırıcılar farklı karar kuralları öğrenir; Dummy çoğunluk sınıfı referansıdır.', 'LR, KNN, SVM, Decision Tree ve Random Forest aynı doğrulama bölmelerinde karşılaştırılacak.', 'Aynı CV bölmelerindeki F1, recall ve accuracy değerlerini birlikte oku; küçük fark kesin üstünlük değildir.'), 'Veri Hazırlama Deneyleri': ('Imputation, scaling, log dönüşümü, feature engineering ve sınıf ağırlığı farklı veri sorunlarını hedefler.', 'Median, scaling, log, feature engineering ve class weight etkilerini referans LR ile ölçüyoruz.', 'Her değişikliği referansa göre değerlendir; tek modeldeki kazanımı bütün modellere genelleme.'), 'Learning Rate Deneyleri': ('SGDClassifier öğrenme hızına duyarlıdır; hız optimizasyon adımlarını belirler.', 'Farklı hızları SGDClassifier ile karşılaştırıyoruz; Random Forest için bu hiperparametre yoktur.', 'En yüksek validation F1 ve istikrarlı sonuçları birlikte değerlendir.'), 'Regularization Deneyleri': ('Regularization (düzenlileştirme), aşırı karmaşıklığı cezalandırır. L1 katsayıları sıfırlayabilir, L2 küçültür.', 'L1 ve L2 ile farklı C değerlerini aynı CV bölmelerinde karşılaştırıyoruz; seçim deney sonucuna bağlıdır.', 'C küçüldükçe LR düzenlileştirmesi güçlenir; en iyi değer CV ile seçilir.'), 'GridSearchCV': ('GridSearchCV, tanımlı hiperparametre kombinasyonlarını CV ile dener.', 'Her modelin aday hiperparametreleri denenir; en yüksek doğrulama F1 değeri bu dersin ön seçimini belirler.', 'En iyi validation F1 değerini oku; arama sonucu bağımsız test skoru değildir.'), 'Kaydedilen Ders Deneyleri': ('Kaydedilen deney tabloları yöntemlerin karşılaştırılmasını ve tekrar incelenmesini sağlar.', 'Bu ekran yalnızca Hafta 10 ders deneylerinin kayıtlarını gösterir; akademik deneyler daha sonra yapılacak.', 'Aynı veri bölmesi ve metrikle karşılaştır; eski CSV güncel çalışmayı temsil etmeyebilir.'), 'Hafta Özeti': ('Model eğitimi ve seçim ölçütlerinin özeti.', 'Bu hafta ön karşılaştırma için F1 kullanılır; Hafta 11 metrikleri ayrıntılı açıklar. Nihai seçim akademik deneylere bırakılır.', 'CV ile model seç, bağımsız testi seçimden sonra değerlendir.')}
     tanim, proje, yorum = ders_notlari[selected]
     st.markdown(f"#### { selected } — Neden bu konu var?")
     st.markdown(f"**Nedir ve ne zaman kullanılır?** {tanim}\n\n**Titanic projesinde kullanım ve seçim gerekçesi:** {proje}\n\n**Sonuçtan ne anlamalıyız?** {yorum}")
@@ -1716,7 +1764,7 @@ def render(df):
 
         render_hyperparameter_search(df)
 
-    elif selected == "Akademik Deney Sonuçları":
+    elif selected == "Kaydedilen Ders Deneyleri":
 
         render_saved_experiments()
 

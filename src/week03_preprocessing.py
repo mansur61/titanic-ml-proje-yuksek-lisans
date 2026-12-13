@@ -227,11 +227,12 @@ def preprocess_data(
 def render(df):
 
     st.title("Hafta 03 - Veri Ön İşleme")
+    st.caption('Ders akışındaki yeri: Bu hafta aday ön işleme yöntemlerini öğreniyoruz; başarı katkıları sonraki deneylerde ölçülecek.')
 
     st.markdown('**Amaç:** Eksik, tekrarlı, aykırı ve kategorik verileri yönetmek.\n\n**Neden gerekli?** Modellerin sayısal ve tutarlı girdilere ihtiyacı vardır; eksik bilgiyi bilinçsizce silmek bilgi kaybettirebilir.\n\n**Titanic uygulaması:** Ham train.csv üzerinde yöntemlerin etkisi kopyalarla gösterilir; model eğitilmez.')
     with st.popover("ℹ️ Model eğitimine katkısı"):
-        st.write('Akademik modellerde medyan, mod, One-Hot ve HasCabin kullanılır; Fare aykırı değerleri korunur.')
-    st.caption('Akademik modellerde medyan, mod, One-Hot ve HasCabin kullanılır; Fare aykırı değerleri korunur.')
+        st.write('Medyan, mod, One-Hot ve HasCabin aday yöntemlerdir. Fare için Keep, Capping ve Remove seçeneklerini öğreniyoruz; katkıları sonraki deneylerde ölçülecek.')
+    st.caption('Medyan, mod, One-Hot ve HasCabin aday yöntemlerdir. Fare için Keep, Capping ve Remove seçeneklerini öğreniyoruz; katkıları sonraki deneylerde ölçülecek.')
 
     st.write("""
     Eksik değerleri, tekrarlanan kayıtları,
@@ -448,13 +449,13 @@ def render(df):
         st.subheader("Cabin Sütunu — Eksiklikten Özellik Üretme")
         st.write("Kabin numarası bilinmese bile kabin bilgisinin mevcut olması yararlı bir gösterge olabilir. HasCabin gerçek kabin sahipliğini değil, kaydın mevcut olmasını temsil eder.")
         with st.popover("ℹ️ Neden HasCabin?"):
-            st.write("Drop: sütunu kaldırır. Unknown: eksikleri ayrı kategori yapar. HasCabin: kayıt varsa 1, yoksa 0 üretir. Akademik nihai modellerde HasCabin kullanılır; önceki LR ablation deneyinde çıkarılması CV F1 değerini %77,32’den %76,43’e düşürmüştür. Bu, her model için kesin fayda kanıtı değildir.")
+            st.write("Drop: sütunu kaldırır. Unknown: eksikleri ayrı kategori yapar. HasCabin: kayıt varsa 1, yoksa 0 üretir. HasCabin, eksik kabin bilgisinden yeni bir özellik üretir. Faydasını sonraki kontrollü model deneylerinde ölçeceğiz.")
 
         cabin_method = st.radio(
             "Cabin yönetim yöntemi",
             ["Drop", "Unknown", "HasCabin"],
             index=2,
-            help="Nihai akademik modellerde HasCabin kullanılır. Diğer seçenekler öğretici karşılaştırmadır."
+            help="HasCabin öğretim amaçlı başlangıç seçeneğidir; diğer yöntemlerle karşılaştırılacaktır."
         )
 
         st.write(
