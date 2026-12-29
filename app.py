@@ -118,19 +118,45 @@ if selected == "Giriş":
     st.title("Titanic yolcularının hayatta kalma tahmini")
     st.markdown("**Veri Bilimi** · Doç. Dr. Asuman Günay Yıldız")
     st.write(
-        "Bir yolcunun yaşı, bilet sınıfı ve aile bilgileri hayatta kalma tahminine "
-        "ne kadar katkı sağlar? Bu sunumda aynı yolcu kayıtlarını veri keşfinden "
-        "model değerlendirmesine kadar izleyerek bu soruyu inceliyoruz."
+        "Titanic yolcularının hayatta kalma durumunu tahmin etmek için önce yolcu "
+        "kayıtlarını inceledik. Ardından şu soruyu sınadık: Aynı yolcular için daha iyi "
+        "tahmin elde etmemizi hangi seçim sağlıyor — veriyi hazırlama biçimi mi, "
+        "modele verdiğimiz bilgiler mi, yoksa kullandığımız sınıflandırıcı mı?"
     )
-    st.subheader("Sunum akışı")
+    st.subheader("Projede haftadan haftaya nasıl ilerledik?")
+    st.markdown("""
+| Hafta | Titanic projesinde ne yaptık? |
+|---|---|
+| 1 · Veriyi tanıma | Her satırı bir yolcu, sağkalım durumunu tahmin hedefi olarak ele aldık. |
+| 2 · İstatistik | Yaş ve bilet ücretinin dağılımlarını özetledik, sıra dışı değerleri inceledik. |
+| 3 · Ön işleme | Yaşı eksik yolcuları korumak için ortalama, medyan ve bilet sınıfına göre medyanla tamamlamayı karşılaştırdık. |
+| 4 · Dönüşümler | Yüksek ücretlerin etkisini incelemek için özgün ücret ile logaritmik ücreti karşılaştırdık. |
+| 5 · Keşifsel analiz | Sağkalım oranlarını cinsiyete ve bilet sınıfına göre grafiklerle inceledik. |
+| 6 · İlişkiler | Sayısal değişkenler arasındaki korelasyonu ve kategorik değişkenlerin sağkalımla ilişkisini inceledik. |
+| 7 · Özellik üretimi | Aile büyüklüğü, yalnız seyahat, unvan ve kabin kaydı özelliklerini türettik. |
+| 8 · Eğitim düzeni | Sağkalım oranını koruyarak 712 yolcuyu geliştirme, 179 yolcuyu test için ayırdık. |
+| 9 · Optimizasyon | Öğrenme hızının gradyan inişinde kaybın azalmasını nasıl etkilediğini izledik. |
+| 10 · Model eğitimi | Lojistik regresyonu başlangıç modeli olarak alıp komşuluk, ağaç ve destek vektör yöntemlerini denedik. |
+| 11 · Değerlendirme | Doğrulukla birlikte F1, duyarlılık ve karışıklık matrisini inceleyerek hangi yolcuları kaçırdığımızı belirledik. |
+| 12 · Hipotez testleri | Sağkalım oranlarında gözlenen grup farklarını ve kategorik değişkenler arasındaki ilişkileri sınadık. |
+| 13 · Model seçimi ve tahmin | Hiperparametreleri doğrulama sonuçlarına göre seçtik ve eğitilen modellerle yeni yolcular için tahmin ürettik. |
+""")
+    st.subheader("Akademik performans deneylerinde neyi karşılaştırdık?")
     st.markdown(
-        "1. **Veriyi keşfetme · Hafta 1–6** — Yolcu kayıtlarını inceliyor, eksik "
-        "yaşları nasıl tamamlayacağımızı araştırıyor ve değişkenler arasındaki ilişkileri görselleştiriyoruz.\n"
-        "2. **Modeli kurma · Hafta 7–10** — Aile büyüklüğü gibi özellikler türetiyor, "
-        "eğitim verisini hazırlıyor ve sınıflandırıcıları karşılaştırıyoruz.\n"
-        "3. **Tahmini değerlendirme · Hafta 11–13** — Modelin hangi yolcularda yanıldığını "
-        "inceliyor, farkları istatistiksel olarak değerlendiriyor ve yeni bir yolcu için tahmin üretiyoruz."
+        "**Aynı model, farklı yolcu bilgileri.** Lojistik regresyonu ve beş doğrulama "
+        "katını sabit tuttuk. Dört yolcu özelliğini birlikte eklediğimizde ortalama F1 "
+        "%73,01’den %77,32’ye çıktı. Yalnızca ücrete logaritmik dönüşüm uyguladığımızda "
+        "ise F1 %71,74 oldu."
     )
-    st.caption("Sol menüden bir hafta seçebilir veya deney ve harici test sonuçlarına geçebilirsiniz.")
+    st.markdown(
+        "**Aynı veri, farklı modeller.** Lojistik regresyon, K en yakın komşu, destek "
+        "vektör makinesi, karar ağacı ve rastgele ormanın ayarlarını geliştirme kümesinde "
+        "karşılaştırdık. Seçilen rastgele orman, ayrılan 179 test yolcusunda %74,63 F1 "
+        "elde etti. Başlangıç modelinde bu değer %72,44’tü. Rastgele orman sağ kalan "
+        "dört yolcuyu daha belirledi, ancak üç ek yanlış sağkalım tahmini yaptı."
+    )
+    st.caption("Sol menüdeki Akademik Performans Deneyleri bölümünde karşılaştırmaları "
+               "inceleyebilir, Harici Test bölümünde modellerin etiketsiz yolcular için "
+               "ürettiği tahminleri görebilirsiniz.")
 else:
     weeks[selected].render(df)
