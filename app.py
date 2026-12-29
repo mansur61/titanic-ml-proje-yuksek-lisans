@@ -18,7 +18,6 @@ from src import (
     week12_hypothesis_testing,
     week13_prediction,
     academic_dashboard,
-    project_documents,
     external_dashboard,
 )
 
@@ -98,8 +97,6 @@ weeks = {
     "Harici Test — Model Karşılaştırması":
         external_dashboard,
 
-    "Makale ve Sunumlar":
-        project_documents,
 }
 
 
@@ -112,24 +109,28 @@ st.sidebar.title(
 )
 
 selected = st.sidebar.radio(
-    "Ders Seçiniz",
-    list(weeks)
+    "Sunum bölümleri",
+    ["Giriş", *weeks],
+    label_visibility="collapsed"
 )
 
-st.sidebar.progress(1.0)
-
-st.sidebar.caption(
-    "13/13 ders içeriği hazırlandı"
-)
-
-st.sidebar.write(
-    f"Gözlem: {df.shape[0]} | "
-    f"Sütun: {df.shape[1]}"
-)
-
-
-# ==========================================
-# SEÇİLEN MODÜLÜN ÇALIŞTIRILMASI
-# ==========================================
-
-weeks[selected].render(df)
+if selected == "Giriş":
+    st.title("Titanic yolcularının hayatta kalma tahmini")
+    st.markdown("**Veri Bilimi** · Doç. Dr. Asuman Günay Yıldız")
+    st.write(
+        "Bir yolcunun yaşı, bilet sınıfı ve aile bilgileri hayatta kalma tahminine "
+        "ne kadar katkı sağlar? Bu sunumda aynı yolcu kayıtlarını veri keşfinden "
+        "model değerlendirmesine kadar izleyerek bu soruyu inceliyoruz."
+    )
+    st.subheader("Sunum akışı")
+    st.markdown(
+        "1. **Veriyi keşfetme · Hafta 1–6** — Yolcu kayıtlarını inceliyor, eksik "
+        "yaşları nasıl tamamlayacağımızı araştırıyor ve değişkenler arasındaki ilişkileri görselleştiriyoruz.\n"
+        "2. **Modeli kurma · Hafta 7–10** — Aile büyüklüğü gibi özellikler türetiyor, "
+        "eğitim verisini hazırlıyor ve sınıflandırıcıları karşılaştırıyoruz.\n"
+        "3. **Tahmini değerlendirme · Hafta 11–13** — Modelin hangi yolcularda yanıldığını "
+        "inceliyor, farkları istatistiksel olarak değerlendiriyor ve yeni bir yolcu için tahmin üretiyoruz."
+    )
+    st.caption("Sol menüden bir hafta seçebilir veya deney ve harici test sonuçlarına geçebilirsiniz.")
+else:
+    weeks[selected].render(df)
